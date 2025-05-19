@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CalendarComponent } from './calendar.component';
+import { PrenotazioneComponent } from './prenotazione.component';
 
-describe('CalendarComponent', () => {
-  let component: CalendarComponent;
-  let fixture: ComponentFixture<CalendarComponent>;
+describe('PrenotazioneComponent', () => {
+  let component: PrenotazioneComponent;
+  let fixture: ComponentFixture<PrenotazioneComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CalendarComponent]
+      imports: [PrenotazioneComponent]
     })
     .compileComponents();
     
-    fixture = TestBed.createComponent(CalendarComponent);
+    fixture = TestBed.createComponent(PrenotazioneComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

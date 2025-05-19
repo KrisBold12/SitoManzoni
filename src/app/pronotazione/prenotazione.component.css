@@ -1,0 +1,15 @@
+.booked-date {
+  background-color: #d1d5db !important;
+  pointer-events: none; /* rende non cliccabile la casella prenotata */
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
