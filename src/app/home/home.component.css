@@ -182,9 +182,14 @@
   position: relative;
 }
 
+.calendar-container {
+  width: 50%;
+  margin: 2%;
+  margin-top: 0px;
+}
+
 .contact-form-container {
   width: 90%;
-  
 }
 
 .custom-hr {
