@@ -47,8 +47,8 @@ export class PrenotazioneComponent implements OnInit {
     const todayStr = new Date().toLocaleDateString('sv-SE');
     const isPast = dateStr <= todayStr;
     const isOccupied = this.occupiedDates.has(dateStr);
-    //const isAfterMaxCheckout =
-      this.checkInDate && this.maxCheckoutDate && dateStr > this.maxCheckoutDate;
+
+    //const isAfterMaxCheckout = this.checkInDate && this.maxCheckoutDate && dateStr > this.maxCheckoutDate;
 
     if (isPast || isOccupied){ //|| isAfterMaxCheckout) {
       arg.el.style.backgroundColor = '#e0e0e0';
