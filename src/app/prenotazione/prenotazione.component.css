@@ -1,0 +1,38 @@
+.right-column {
+  flex: 0 0 50%;
+  display: flex;
+  flex-direction: column;
+  font-family: inherit;     /* usa il font globale */
+  gap: 2rem;                /* spazio tra gli elementi interni */
+  padding: 2rem;            /* padding interno per distanziare dal bordo */
+  justify-content: center;  /* centra verticalmente i figli */
+  height: 100%;             /* prendi tutta l’altezza disponibile */
+  box-sizing: border-box;   /* evita che padding aumenti larghezza/altezza */
+}
+
+/* Assicuriamoci che il contenitore genitore abbia un'altezza fissa o minima */
+.d-flex {
+  min-height: 400px;        /* o quanto ti serve */
+  align-items: stretch;     /* così le due colonne fanno tutta l’altezza */
+}
+
+.guest-selector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;                /* spazio tra label e pulsanti */
+  margin-bottom: 1.5rem;    /* margine sotto per separare dagli altri */
+}
+
+.btn-group .btn {
+  cursor: pointer;
+  min-width: 40px;
+  user-select: none;
+}
+
+.button-container {
+  margin-top: auto;         /* spinge il bottone in basso */
+  margin-bottom: auto;      
+  display: flex;
+  justify-content: center;
+}

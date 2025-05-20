@@ -5,8 +5,7 @@ import dayGridPlugin from '@fullcalendar/daygrid';
 import { FullCalendarModule } from '@fullcalendar/angular';
 import { CommonModule } from '@angular/common';
 import interactionPlugin, { DateClickArg } from '@fullcalendar/interaction';
-import { ViewChild } from '@angular/core';
-import { FullCalendarComponent } from '@fullcalendar/angular';
+import { Output, EventEmitter } from '@angular/core';
 
 
 interface CalendarEvent {
@@ -16,13 +15,13 @@ interface CalendarEvent {
 }
 
 @Component({
-  selector: 'app-prenotazione',
+  selector: 'app-calendario',
   standalone: true,
-  templateUrl: './prenotazione.component.html',
-  styleUrls: ['./prenotazione.component.css'],
+  templateUrl: './calendar.component.html',
+  styleUrls: ['./calendar.component.css'],
   imports: [CommonModule, HttpClientModule, FullCalendarModule],
 })
-export class PrenotazioneComponent implements OnInit {
+export class CalendarComponent implements OnInit {
   private http = inject(HttpClient);
 
   checkInDate: string | null = null;
@@ -33,7 +32,7 @@ export class PrenotazioneComponent implements OnInit {
   occupiedDates: Set<string> = new Set();
   calendarVisible = true;
 
-  @ViewChild(FullCalendarComponent) calendarComponent!: FullCalendarComponent;
+  @Output() dateSelectionValid = new EventEmitter<boolean>();
 
 
   calendarOptions: CalendarOptions = {
@@ -219,5 +218,12 @@ export class PrenotazioneComponent implements OnInit {
     } 
 
     this.calendarOptions.events = [...this.bookingEvents, ...customEvents];
+
+    // 🔔 Emissione evento
+    if (this.checkInDate && this.checkOutDate) {
+      this.dateSelectionValid.emit(true);
+    } else {
+      this.dateSelectionValid.emit(false);
+    }
   }
 }

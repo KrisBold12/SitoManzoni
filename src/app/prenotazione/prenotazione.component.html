@@ -1,0 +1,53 @@
+<div class="d-flex" style="gap: 2rem;">
+  <!-- Colonna sinistra -->
+  <div style="flex: 0 0 50%;">
+    <app-calendario (dateSelectionValid)="onDateSelection($event)"></app-calendario>
+  </div>
+
+  <!-- Colonna destra -->
+  <div class="right-column">
+    <div class="guest-selector">
+      <label class="form-label mb-0 me-3">Number of guests:</label>
+
+      <div class="btn-group" role="group" aria-label="Number of guests">
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="{'btn-primary': numberOfGuests === 1, 'btn-outline-primary': numberOfGuests !== 1}"
+          (click)="numberOfGuests = 1"
+        >1</button>
+
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="{'btn-primary': numberOfGuests === 2, 'btn-outline-primary': numberOfGuests !== 2}"
+          (click)="numberOfGuests = 2"
+        >2</button>
+
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="{'btn-primary': numberOfGuests === 3, 'btn-outline-primary': numberOfGuests !== 3}"
+          (click)="numberOfGuests = 3"
+        >3</button>
+
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="{'btn-primary': numberOfGuests === 4, 'btn-outline-primary': numberOfGuests !== 4}"
+          (click)="numberOfGuests = 4"
+        >4</button>
+      </div>
+    </div>
+
+    <div class="button-container">
+      <button
+        class="btn btn-primary px-5 py-3 rounded-pill shadow-lg"
+        [disabled]="!datesSelected"
+        (click)="procediPrenotazione()"
+      >
+        <i class="bi bi-arrow-right-circle me-2"></i>Continua
+      </button>
+    </div>
+  </div>
+</div>

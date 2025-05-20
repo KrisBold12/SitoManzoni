@@ -4,7 +4,7 @@ import { ParallaxStandaloneDirective } from '@yoozly/ngx-parallax';
 import { NavbarComponent } from '../navbar/navbar.component';
 import { GalleryComponent } from '../gallery/gallery.component';
 import { ContactFormComponent } from '../contact-form/contact-form.component';
-import { PrenotazioneComponent } from '../pronotazione/prenotazione.component';
+import { PrenotazioneComponent } from '../prenotazione/prenotazione.component';
 
 @Component({
   selector: 'app-home',
