@@ -1,15 +1,43 @@
-.booked-date {
-  background-color: #d1d5db !important;
-  pointer-events: none; /* rende non cliccabile la casella prenotata */
+.container {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 2rem;
+  padding: 20px;
 }
 
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+.left-column {
+  flex: 2;
+  min-width: 400px;
 }
+
+.right-column {
+  flex: 1;
+  min-width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.input-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.input-group label {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+
+.input-group input[type="date"] {
+  padding: 8px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font-size: 1rem;
+}
+
+input.disabled {
+  border: 1px solid red;
+  background-color: #f8d7da;
+}
+

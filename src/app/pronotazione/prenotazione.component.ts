@@ -4,8 +4,8 @@ import { CalendarOptions } from '@fullcalendar/core';
 import dayGridPlugin from '@fullcalendar/daygrid';
 import interactionPlugin from '@fullcalendar/interaction';
 import { FullCalendarModule } from '@fullcalendar/angular';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-prenotazione',
@@ -13,8 +13,8 @@ import { HttpClient, HttpClientModule } from '@angular/common/http';
   imports: [
     CommonModule,
     FullCalendarModule,
-    ReactiveFormsModule,
-    HttpClientModule
+    HttpClientModule,
+    FormsModule
   ],
   templateUrl: './prenotazione.component.html',
   styleUrls: ['./prenotazione.component.css']
@@ -24,84 +24,104 @@ export class PrenotazioneComponent implements OnInit {
     plugins: [dayGridPlugin, interactionPlugin],
     initialView: 'dayGridMonth',
     selectable: false,
-    dateClick: this.handleDateClick.bind(this),
     events: [],
   };
 
-  selectedDates: string[] = [];
   bookedEvents: any[] = [];
-  canProceed: boolean = false;
-  showReservationForm: boolean = false;
+  disabledDates: string[] = [];
 
-  reservationForm: FormGroup;
+  today: string = this.formatDate(new Date());
+  checkInDate: string | null = null;
+  checkOutDate: string | null = null;
+  minCheckInDate: string = this.getTomorrow();
+  minCheckoutDate: string = '';
 
-  constructor(private fb: FormBuilder, private http: HttpClient) {
-    this.reservationForm = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
-      email: ['', [Validators.required, Validators.email]],
-      photo: [null]
-    });
-  }
+  constructor(private http: HttpClient) {}
 
   ngOnInit() {
-    this.http.get<any[]>('http://localhost:3000/api/calendar?url=https://ical.booking.com/v1/export?t=REMOVED').subscribe(events => {
+    this.loadBookedEvents();
+  }
+
+  loadBookedEvents() {
+    const url = 'http://localhost:3000/api/calendar?url=https://ical.booking.com/v1/export?t=REMOVED';
+
+    this.http.get<any[]>(url).subscribe(events => {
       this.bookedEvents = events.map(event => ({
         title: event.summary,
         start: event.start,
         end: event.end,
-        backgroundColor: '#d1d5db', // grigio chiaro
-        borderColor: '#9ca3af',
-        textColor: '#111827'
       }));
 
-      this.updateSelectionDisplay();
+      this.disabledDates = this.getDisabledDates(this.bookedEvents);
+      this.updateCalendar();
     });
   }
 
-  handleDateClick(arg: any) {
-    const clickedDate = arg.dateStr;
+  onCheckInChange() {
+    if (!this.checkInDate) return;
 
-    if (this.selectedDates.includes(clickedDate)) {
-      // Deseleziona se già presente
-      this.selectedDates = this.selectedDates.filter(date => date !== clickedDate);
-    } else {
-      this.selectedDates.push(clickedDate);
+    const checkIn = new Date(this.checkInDate);
+    checkIn.setDate(checkIn.getDate() + 1);
+    this.minCheckoutDate = this.formatDate(checkIn);
+
+    if (this.checkOutDate && this.checkOutDate < this.minCheckoutDate) {
+      this.checkOutDate = '';
     }
 
-    this.selectedDates.sort(); // Ordina le date
-
-    // Controlla se ci sono almeno due date (una notte)
-    this.canProceed = this.selectedDates.length >= 2;
-
-    this.updateSelectionDisplay();
+    this.updateCalendar();
   }
 
-  updateSelectionDisplay() {
-    const selectionEvents = this.selectedDates.map(date => ({
-      title: 'Selezionato',
-      start: date,
-      allDay: true,
-      backgroundColor: '#34d399', // verde chiaro
-      borderColor: '#059669',
-      textColor: '#fff'
-    }));
-
-    this.calendarOptions.events = [
-      ...selectionEvents,
-      ...this.bookedEvents
-    ];
+  onCheckOutChange() {
+    this.updateCalendar();
   }
 
-  goToReservationForm() {
-    this.showReservationForm = true;
-  }
+  updateCalendar() {
+    const selectionEvents = [];
 
-  onFileSelected(event: Event) {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-      this.reservationForm.get('photo')?.setValue(file);
+    if (this.checkInDate) {
+      selectionEvents.push({
+        title: 'Check-in',
+        start: this.checkInDate,
+        allDay: true,
+        color: 'green'
+      });
     }
+
+    if (this.checkOutDate) {
+      selectionEvents.push({
+        title: 'Check-out',
+        start: this.checkOutDate,
+        allDay: true,
+        color: 'red'
+      });
+    }
+
+    this.calendarOptions.events = [...this.bookedEvents, ...selectionEvents];
+  }
+
+  getDisabledDates(events: any[]): string[] {
+    const disabled: string[] = [];
+    for (const event of events) {
+      const start = new Date(event.start);
+      const end = new Date(event.end);
+      for (let d = new Date(start); d < end; d.setDate(d.getDate() + 1)) {
+        disabled.push(this.formatDate(new Date(d)));
+      }
+    }
+    return disabled;
+  }
+
+  isDateDisabled(date: string): boolean {
+    return this.disabledDates.includes(date);
+  }
+
+  formatDate(date: Date): string {
+    return date.toISOString().split('T')[0];
+  }
+
+  getTomorrow(): string {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    return this.formatDate(tomorrow);
   }
 }
