@@ -6,6 +6,7 @@ import { FullCalendarModule } from '@fullcalendar/angular';
 import { CommonModule } from '@angular/common';
 import interactionPlugin, { DateClickArg } from '@fullcalendar/interaction';
 import { Output, EventEmitter } from '@angular/core';
+import { cl } from '@fullcalendar/core/internal-common';
 
 
 interface CalendarEvent {
@@ -161,6 +162,7 @@ export class CalendarComponent implements OnInit {
 
       // Bloca se il check-out è prima del check-in
       if (clickedDate < this.checkInDate) {
+        this.checkInDate = clickedDate;
         return;
       }
 

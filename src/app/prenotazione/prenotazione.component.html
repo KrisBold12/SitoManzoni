@@ -1,4 +1,8 @@
-<div class="d-flex" style="gap: 2rem;">
+<div class="container">
+  <ng-container *ngIf="!showUserInfo; else userInfoTemplate">
+    <div @fadeSlide>
+
+<div class="d-flex">
   <!-- Colonna sinistra -->
   <div class="left-column">
     <app-calendario (dateSelectionValid)="onDateSelection($event)"></app-calendario>
@@ -50,4 +54,24 @@
       </button>
     </div>
   </div>
+</div>
+    </div>
+  </ng-container>
+
+    <ng-template #userInfoTemplate>
+  <div @fadeSlide>
+
+    <!-- Pulsante Go back -->
+    <div class="mb-4 text-end">
+      <button
+        class="btn btn-outline-secondary px-5 py-3 rounded-pill shadow-sm"
+        (click)="mostraCalendario()"
+      >
+        <i class="bi bi-arrow-left-circle me-2"></i>Go back
+      </button>
+    </div>
+
+    <app-user-info></app-user-info>
+  </div>
+</ng-template>
 </div>

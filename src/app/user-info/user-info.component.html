@@ -1,0 +1,46 @@
+<div class="container py-5">
+  <div class="row bg-white shadow rounded-4 p-4">
+    <!-- Left: Form -->
+    <div class="col-md-6">
+      <h3 class="mb-4">User Information</h3>
+      <form [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="mb-3">
+          <label class="form-label">First Name</label>
+          <input type="text" formControlName="firstName" class="form-control" placeholder="Enter your first name">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Last Name</label>
+          <input type="text" formControlName="lastName" class="form-control" placeholder="Enter your last name">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email</label>
+          <input type="email" formControlName="email" class="form-control" placeholder="Enter your email">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Confirm Email</label>
+          <input type="email" formControlName="confirmEmail" class="form-control" placeholder="Confirm your email">
+          <small *ngIf="form.errors?.['emailMismatch'] && form.get('confirmEmail')?.touched" class="text-danger">
+            Emails do not match.
+          </small>
+        </div>
+
+        <button class="btn btn-dark mt-3" type="submit" [disabled]="form.invalid || !uploadedFileName">
+          Submit
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: Upload -->
+    <div class="col-md-6 d-flex flex-column align-items-center justify-content-center text-center">
+      <h4 class="mb-3">Upload a photo of yourself or your ID</h4>
+      <input type="file" class="form-control mb-3" (change)="onFileSelected($event)">
+      <div *ngIf="uploadedFileUrl">
+        <img [src]="uploadedFileUrl" alt="Preview" class="img-thumbnail" style="max-width: 300px;">
+        <p class="mt-2 text-muted">{{ uploadedFileName }}</p>
+      </div>
+    </div>
+  </div>
+</div>

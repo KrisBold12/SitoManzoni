@@ -1,3 +1,7 @@
+.container {
+}
+
+
 .right-column {
   display: flex;
   flex-direction: column;
@@ -24,7 +28,6 @@
   display: flex;
   flex-direction: column;   /* impila gli elementi verticalmente */
   gap: 0.5rem;              /* spazio tra label e bottoni */
-  margin-bottom: 0.5rem;
 }
 
 .btn-group .btn {
@@ -34,8 +37,6 @@
 }
 
 .button-container {
-  margin-top:auto;
-  margin-bottom: auto;    
   display: flex;
   justify-content: center;
 }

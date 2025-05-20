@@ -175,17 +175,13 @@
 
 .gallery-container {
   width: 70%;
-  height: fit-content;
-  margin: 2%;
-  margin-top: 0px;
-  user-select: none;
-  position: relative;
+  margin-bottom: 2%;
+  display: flex;
+  justify-content: center;
 }
 
 .prenotation-container {
-  width: 90%;
-  margin: 2%;
-  margin-top: 0px;
+  width: 80%;
 }
 
 .contact-form-container {
@@ -227,6 +223,10 @@ p {
 
   .location-text p {
     width: 95%;
+  }
+
+  .prenotation-container {
+    width: 100%;
   }
 }
 
@@ -301,6 +301,10 @@ p {
 
   .info-number {
     font-size: 6rem; /* Riduci la dimensione del numero su schermi medi */
+  }
+
+  .gallery-container {
+    width: 95%;
   }
 
   #text-overlay2 {

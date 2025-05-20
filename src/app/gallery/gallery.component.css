@@ -1,14 +1,138 @@
-
-.gallery-container {
-    background-color: rgba(0, 0, 0, 0.8);
-    height: fit-content;
-    width: 100%;
-    position: relative;
+.custom-gallery-container {
+  background-color: rgba(0, 0, 0, 0.8);
+  width: 100%;
+  margin: 0 auto;
+  position: relative;
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
-.gallery-container img {
-    width: 100%;
-    height: 75vh;
-    object-fit: contain;
+.gallery-image-container {
+  position: relative;
+  width: 100%;
+  height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
+.image-wrapper {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.gallery-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  transition: opacity 0.3s ease;
+}
+
+.navigation-container {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none; /* Permette di cliccare attraverso il container */
+}
+
+.nav-button {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  z-index: 10;
+  pointer-events: auto; /* Ripristina la capacità di cliccare sul bottone */
+}
+
+.nav-button:hover {
+  background-color: rgba(0, 0, 0, 0.8);
+}
+
+.prev-button {
+  left: 20px; /* Posizione fissa dal bordo sinistro */
+}
+
+.next-button {
+  right: 20px; /* Posizione fissa dal bordo destro */
+}
+
+/* Aggiunge un overlay semi-trasparente sui lati per migliorare la visibilità dei bottoni */
+.gallery-image-container::before,
+.gallery-image-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 80px;
+  height: 100%;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.gallery-image-container::before {
+  left: 0;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.3), transparent);
+}
+
+.gallery-image-container::after {
+  right: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.3), transparent);
+}
+
+/* Indicatore di caricamento */
+.gallery-image-container.loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Media query per dispositivi mobili */
+@media (max-width: 768px) {
+  .gallery-image-container {
+    height: 50vh;
+  }
+  
+  .nav-button {
+    width: 30px;
+    height: 30px;
+  }
+  
+  .prev-button {
+    left: 10px;
+  }
+  
+  .next-button {
+    right: 10px;
+  }
+  
+  .gallery-image-container::before,
+  .gallery-image-container::after {
+    width: 50px;
+  }
+}

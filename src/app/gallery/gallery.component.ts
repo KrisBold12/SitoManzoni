@@ -1,13 +1,10 @@
-import { Component } from '@angular/core';
-import { GalleriaModule } from 'primeng/galleria';
-import { ButtonModule } from 'primeng/button';
+import { Component, OnInit } from '@angular/core';
 
 @Component({
   selector: 'app-gallery',
-  standalone: true,
-  imports: [GalleriaModule, ButtonModule],
   templateUrl: './gallery.component.html',
-  styleUrl: './gallery.component.css'
+  styleUrls: ['./gallery.component.css'],
+  standalone: true
 })
 export class GalleryComponent {
 images: any[] = [
@@ -89,23 +86,21 @@ images: any[] = [
   }
 ];
 
+  currentIndex: number = 0;
+  isLoading: boolean = true;
 
-constructor() {}
+  prevImage() {
+    this.isLoading = true;
+    this.currentIndex = this.currentIndex === 0 ? this.images.length - 1 : this.currentIndex - 1;
+  }
 
+  nextImage() {
+    this.isLoading = true;
+    this.currentIndex = (this.currentIndex + 1) % this.images.length;
+  }
 
-  responsiveOptions: any[] = [
-    {
-        breakpoint: '1024px',
-        numVisible: 5
-    },
-    {
-        breakpoint: '768px',
-        numVisible: 3
-    },
-    {
-        breakpoint: '560px',
-        numVisible: 1
-    }
-  ];
+  onImageLoad() {
+    this.isLoading = false;
+  }
 }
 

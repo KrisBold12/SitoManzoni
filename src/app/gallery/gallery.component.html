@@ -1,13 +1,18 @@
-<div class="gallery-container">
-      <p-galleria 
-        [value]="images" 
-        [circular]="true" 
-        [showItemNavigators]="true" 
-        [showThumbnails]="false" 
-        [responsiveOptions]="responsiveOptions">
-          <ng-template pTemplate="item" let-item>
-              <img [src]="item.itemImageSrc"/>
-          </ng-template>
-      </p-galleria>
+<div class="custom-gallery-container">
+  <div class="gallery-image-container">
+    <button class="nav-button prev-button" (click)="prevImage()">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+    <div class="image-wrapper">
+      <img 
+        [src]="images[currentIndex].itemImageSrc" 
+        [alt]="images[currentIndex].alt || 'Gallery image'" 
+        class="gallery-image"
+        (load)="onImageLoad()"
+      >
+    </div>
+      <button class="nav-button next-button" (click)="nextImage()">
+        <i class="fas fa-chevron-right"></i>
+      </button>
   </div>
-  
+</div>
