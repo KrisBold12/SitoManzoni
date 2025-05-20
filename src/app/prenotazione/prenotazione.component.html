@@ -1,13 +1,13 @@
 <div class="d-flex" style="gap: 2rem;">
   <!-- Colonna sinistra -->
-  <div style="flex: 0 0 50%;">
+  <div class="left-column">
     <app-calendario (dateSelectionValid)="onDateSelection($event)"></app-calendario>
   </div>
 
   <!-- Colonna destra -->
   <div class="right-column">
     <div class="guest-selector">
-      <label class="form-label mb-0 me-3">Number of guests:</label>
+      <label class="form-label mb-0 me-3">Number of guests</label>
 
       <div class="btn-group" role="group" aria-label="Number of guests">
         <button
@@ -46,7 +46,7 @@
         [disabled]="!datesSelected"
         (click)="procediPrenotazione()"
       >
-        <i class="bi bi-arrow-right-circle me-2"></i>Continua
+        <i class="bi bi-arrow-right-circle me-2"></i>Proceed
       </button>
     </div>
   </div>

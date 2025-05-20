@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 @Component({
   selector: 'app-prenotazione',
   templateUrl: './prenotazione.component.html',
+  styleUrls: ['./prenotazione.component.css'],
   standalone: true,
   imports: [CalendarComponent, NgIf, NgFor, FormsModule, CommonModule]
 })
