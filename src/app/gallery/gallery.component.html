@@ -1,9 +1,10 @@
 <div class="custom-gallery-container">
-  <div class="gallery-image-container">
-    <button class="nav-button prev-button" (click)="prevImage()">
-        <i class="fas fa-chevron-left"></i>
-      </button>
-    <div class="image-wrapper">
+  <button class="nav-button prev-button" (click)="prevImage()">
+    <i class="fas fa-chevron-left"></i>
+  </button>
+  
+  <div class="gallery-image-container" #galleryContainer>
+    <div class="image-wrapper" [class.loading]="isLoading">
       <img 
         [src]="images[currentIndex].itemImageSrc" 
         [alt]="images[currentIndex].alt || 'Gallery image'" 
@@ -11,8 +12,19 @@
         (load)="onImageLoad()"
       >
     </div>
-      <button class="nav-button next-button" (click)="nextImage()">
-        <i class="fas fa-chevron-right"></i>
-      </button>
+  </div>
+  
+  <button class="nav-button next-button" (click)="nextImage()">
+    <i class="fas fa-chevron-right"></i>
+  </button>
+  
+  <!-- Puntini indicatori -->
+  <div class="dots-container">
+    <div 
+      *ngFor="let image of images; let i = index" 
+      class="dot" 
+      [class.active]="i === currentIndex"
+      (click)="goToImage(i)">
+    </div>
   </div>
 </div>

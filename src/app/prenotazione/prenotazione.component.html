@@ -1,6 +1,6 @@
 <div class="container">
   <ng-container *ngIf="!showUserInfo; else userInfoTemplate">
-    <div @fadeSlide>
+    <div @fade>
 
 <div class="d-flex">
   <!-- Colonna sinistra -->
@@ -59,7 +59,7 @@
   </ng-container>
 
     <ng-template #userInfoTemplate>
-  <div @fadeSlide>
+  <div @fade>
 
     <!-- Pulsante Go back -->
     <div class="mb-4 text-end">
