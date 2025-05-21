@@ -1,4 +1,5 @@
 .custom-gallery-container {
+  background-color: rgba(128, 128, 128, 0.5);
   width: 50vw; /* Larghezza fissa */
   max-width: 100%;
   margin: 0 auto;
@@ -111,6 +112,7 @@
 @media (max-width: 768px) {
   .custom-gallery-container {
     width: 90vw; /* Diventa responsivo su mobile */
+    margin-bottom: 2%;
   }
   
   .gallery-image-container {
