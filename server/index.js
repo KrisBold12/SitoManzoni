@@ -4,6 +4,7 @@ import bodyParser from 'body-parser';
 import { getCalendarEvents } from './services/ical.service.js';
 import { createPaymentIntent } from './services/stripe.service.js';
 
+
 const app = express();
 const PORT = 3000;
 

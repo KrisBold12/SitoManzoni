@@ -13,21 +13,20 @@ export class EmailService {
     emailjs.init(this.apiKey);
   }
 
-  sendEmail(name: string, email: string, message: string): Promise<any> {
+  async sendEmail(name: string, email: string, message: string): Promise<any> {
     const templateParams = {
       from_name: name,
       from_email: email,
       message: message
     };
 
-    return emailjs.send(this.serviceId, this.templateId, templateParams)
-      .then(response => {
-        console.log('Email sent successfully!', response);
-        return response;
-      })
-      .catch(error => {
-        console.error('Error sending email:', error);
-        throw error;
-      });
+    try {
+      const response = await emailjs.send(this.serviceId, this.templateId, templateParams);
+      console.log('Email sent successfully!', response);
+      return response;
+    } catch (error) {
+      console.error('Error sending email:', error);
+      throw error;
+    }
   }
 }
