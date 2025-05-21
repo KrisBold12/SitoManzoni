@@ -37,6 +37,43 @@
   justify-content: center;
 }
 
+.user-info-container {
+  margin-top: 0;
+}
+
+.custom-pay-button {
+  background: linear-gradient(135deg, #4f46e5, #3b82f6); /* Indigo → Light Blue */
+  color: white;
+  font-weight: 600;
+  font-size: 18px; /* più grande */
+  padding: 16px 36px; /* più spazio */
+  border: none;
+  border-radius: 16px; /* bordi arrotondati */
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-family: inherit; /* usa il font globale */
+}
+
+.custom-pay-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+}
+
+.custom-pay-button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.custom-pay-button .icon {
+  font-size: 22px;
+}
+
+
 @media (max-width: 1000px) {
   .d-flex {
     flex-direction: column;

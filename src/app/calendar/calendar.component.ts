@@ -33,7 +33,7 @@ export class CalendarComponent implements OnInit {
   occupiedDates: Set<string> = new Set();
   calendarVisible = true;
 
-  @Output() dateSelectionValid = new EventEmitter<boolean>();
+  @Output() dateSelectionValid = new EventEmitter<{ valid: boolean, checkInDate: string | null, checkOutDate: string | null }>();
 
 
   calendarOptions: CalendarOptions = {
@@ -222,10 +222,10 @@ export class CalendarComponent implements OnInit {
     this.calendarOptions.events = [...this.bookingEvents, ...customEvents];
 
     // 🔔 Emissione evento
-    if (this.checkInDate && this.checkOutDate) {
-      this.dateSelectionValid.emit(true);
-    } else {
-      this.dateSelectionValid.emit(false);
-    }
+    this.dateSelectionValid.emit({
+      valid: !!(this.checkInDate && this.checkOutDate),
+      checkInDate: this.checkInDate,
+      checkOutDate: this.checkOutDate
+    });
   }
 }

@@ -1,2 +1,13 @@
-<h2>Paga con Google Pay</h2>
-<div id="payment-request-button"></div>
+<div id="payment-element">
+  <!-- Stripe Payment Element will mount here -->
+</div>
+
+<button
+  [disabled]="loading"
+  (click)="handlePayment()"
+  class="btn-pay"
+>
+  Pay
+</button>
+
+<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>

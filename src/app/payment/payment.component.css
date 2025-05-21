@@ -1,4 +1,28 @@
-#google-pay-button > button {
-  width: 240px;
-  height: 40px;
+.btn-pay {
+  background-color: #6772e5; /* Stripe purple-ish */
+  color: white;
+  font-family: inherit; /* uses global font */
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 12px 28px;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px rgb(103 114 229 / 0.3);
+  cursor: pointer;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
+  display: inline-block;
+  user-select: none;
+  margin-top: 16px;
+}
+
+.btn-pay:hover:not(:disabled) {
+  background-color: #5469d4;
+  box-shadow: 0 6px 12px rgb(84 105 212 / 0.5);
+}
+
+.btn-pay:disabled {
+  background-color: #bbb;
+  cursor: not-allowed;
+  box-shadow: none;
+  color: #666;
 }

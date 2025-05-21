@@ -8,7 +8,7 @@ const app = express();
 const PORT = 3000;
 
 app.use(cors());
-app.use(bodyParser.json()); // necessario per leggere il JSON nei POST
+app.use(bodyParser.json());
 
 // ✅ API Calendario
 app.get('/api/calendar', async (req, res) => {
@@ -20,8 +20,8 @@ app.get('/api/calendar', async (req, res) => {
     const events = await getCalendarEvents(url);
     res.json(events);
   } catch (error) {
-    console.error("Errore Stripe:", error);
-    res.status(500).send({ error: error.message || 'Errore interno durante il pagamento' });
+    console.error("Errore Calendario:", error);
+    res.status(500).send({ error: error.message || 'Errore interno durante il recupero eventi' });
   }
 });
 

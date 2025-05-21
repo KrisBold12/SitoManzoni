@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 
@@ -10,6 +10,12 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./user-info.component.css']
 })
 export class UserInfoComponent {
+  @Output() formSubmitted = new EventEmitter<{
+    formData: any;
+    fileName: string;
+    fileUrl: string;
+  }>();
+
   form: FormGroup;
   uploadedFileName: string | null = null;
   uploadedFileUrl: string | null = null;
@@ -44,9 +50,12 @@ export class UserInfoComponent {
   }
 
   onSubmit(): void {
-    if (this.form.valid && this.uploadedFileName) {
-      console.log('Form submitted:', this.form.value);
-      console.log('Uploaded file:', this.uploadedFileName);
+    if (this.form.valid && this.uploadedFileName && this.uploadedFileUrl) {
+      this.formSubmitted.emit({
+        formData: this.form.value,
+        fileName: this.uploadedFileName,
+        fileUrl: this.uploadedFileUrl
+      });
     }
   }
 }
