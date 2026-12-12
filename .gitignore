@@ -47,3 +47,6 @@ server/public/ical/*.tmp
 server/node_modules
 server/data/
 .vercel
+
+.vercel
+.env*.local
