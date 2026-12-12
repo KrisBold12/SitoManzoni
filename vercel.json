@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "ng build",
+  "outputDirectory": "dist/sito-manzoni/browser",
+  "rewrites": [
+    { "source": "/calendar/bookings.ics", "destination": "/api/calendar" }
+  ]
+}

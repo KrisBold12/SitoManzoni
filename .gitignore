@@ -44,3 +44,6 @@ Thumbs.db
 # Backend secrets
 server/.env
 server/public/ical/*.tmp
+server/node_modules
+server/data/
+.vercel
