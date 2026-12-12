@@ -1,0 +1,89 @@
+<header class="top">
+  <div class="container bar">
+    <a class="brand" href="/">The Window on the Dome</a>
+    @if (view === 'ready') {
+      <button type="button" class="btn btn-quiet small" (click)="logout()" [disabled]="busy">Esci</button>
+    }
+  </div>
+</header>
+
+<main class="container page">
+  <h1>Prezzi</h1>
+
+  @switch (view) {
+    @case ('loading') {
+      <p class="muted">Caricamento…</p>
+    }
+
+    @case ('disabled') {
+      <p class="notice">
+        Pannello non attivo. Imposta ADMIN_PASSWORD e ADMIN_SESSION_SECRET nelle variabili di Vercel,
+        poi rifai il deploy.
+      </p>
+    }
+
+    @case ('login') {
+      <form class="card login" (ngSubmit)="login()">
+        <div class="field">
+          <label for="a-password">Password</label>
+          <input id="a-password" name="password" type="password" autocomplete="current-password"
+                 [(ngModel)]="password" required>
+        </div>
+        @if (error) { <p class="notice" role="alert">{{ error }}</p> }
+        <button type="submit" class="btn btn-primary" [disabled]="busy || !password">Entra</button>
+      </form>
+    }
+
+    @case ('ready') {
+      <form class="card base" (ngSubmit)="saveBase()">
+        <div class="field">
+          <label for="a-base">Prezzo base a notte (€)</label>
+          <input id="a-base" name="base" type="number" inputmode="numeric" min="1" max="10000" step="1"
+                 [(ngModel)]="basePrice">
+        </div>
+        <button type="submit" class="btn btn-quiet" [disabled]="busy || !validPrice(basePrice) || basePrice === data!.basePrice">
+          Salva prezzo base
+        </button>
+        <p class="muted hint">Vale per ogni notte che non ha un prezzo suo.</p>
+      </form>
+
+      <div class="layout">
+        <section class="card">
+          <p class="muted intro">
+            Tocca i giorni da cambiare, anche più di uno. I prezzi in grassetto sono diversi dal prezzo base.
+          </p>
+          <app-calendario
+            mode="multi"
+            [occupied]="occupied"
+            [today]="data!.today"
+            [basePrice]="data!.basePrice"
+            [prices]="data!.prices"
+            [selected]="selected"
+            (selectedChange)="onSelect($event)" />
+        </section>
+
+        <aside class="card panel" aria-live="polite">
+          <h2>{{ selectionLabel }}</h2>
+          @if (selected.size) {
+            <form (ngSubmit)="saveDays()">
+              <div class="field">
+                <label for="a-day">Prezzo a notte (€)</label>
+                <input id="a-day" name="day" type="number" inputmode="numeric" min="1" max="10000" step="1"
+                       [(ngModel)]="dayPrice">
+              </div>
+              <button type="submit" class="btn btn-primary" [disabled]="busy || !validPrice(dayPrice)">Salva prezzo</button>
+              <button type="button" class="btn btn-quiet" [disabled]="busy || !hasOverrides" (click)="resetDays()">
+                Torna al prezzo base
+              </button>
+              <button type="button" class="link" (click)="clearSelection()">Deseleziona tutto</button>
+            </form>
+          } @else {
+            <p class="muted">Seleziona uno o più giorni sul calendario per cambiarne il prezzo.</p>
+          }
+          @if (message) { <p class="notice ok" role="status">{{ message }}</p> }
+          @if (error) { <p class="notice" role="alert">{{ error }}</p> }
+        </aside>
+      </div>
+    }
+  }
+</main>

@@ -1,0 +1,170 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--plaster);
+}
+
+.container {
+  max-width: 72rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.top {
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 4rem;
+}
+
+.brand {
+  font-family: var(--serif);
+  font-size: 1.2rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.small {
+  min-height: 2.4rem;
+  padding: 0 1rem;
+  font-size: var(--step--1);
+}
+
+.page {
+  padding-block: 2.5rem 4rem;
+}
+
+h1 {
+  font-size: var(--step-3);
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-family: var(--sans);
+  font-size: var(--step-0);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) * 2);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.login {
+  display: grid;
+  gap: 1rem;
+  max-width: 24rem;
+}
+
+.base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.base .field {
+  width: 12rem;
+}
+
+.base .hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.intro {
+  margin: 0 0 1.5rem;
+  max-width: 40rem;
+}
+
+.panel {
+  position: sticky;
+  top: 1.5rem;
+}
+
+.panel form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.panel .notice {
+  margin: 1rem 0 0;
+}
+
+.muted {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.link {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--verdigris);
+  font: inherit;
+  font-size: var(--step--1);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On phones the panel stays at the bottom of the screen while days are tapped. */
+  .panel {
+    top: auto;
+    bottom: 0;
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+    box-shadow: 0 -6px 24px rgb(31 44 51 / 0.12);
+  }
+
+  .panel h2 {
+    margin-bottom: 0.75rem;
+  }
+
+  .panel form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+  }
+
+  .panel .field,
+  .panel .link {
+    grid-column: 1 / -1;
+  }
+
+  .panel .field input {
+    padding-block: 0.55rem;
+  }
+
+  .panel .btn {
+    padding: 0 0.75rem;
+    font-size: var(--step--1);
+  }
+
+  .panel .link {
+    order: -1;
+    justify-self: end;
+    margin-top: -2.4rem;
+  }
+}
