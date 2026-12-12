@@ -29,3 +29,12 @@ test('rejects bad prices', () => {
   code({ basePrice: 0 }, 'INVALID_PRICE');
   code({ basePrice: '300' }, 'INVALID_PRICE');
 });
+
+test('rejects days beyond the 18 months the calendars show', () => {
+  assert.deepEqual(validatePriceUpdate({ dates: ['2028-06-11'], price: 450 }, '2026-12-12').dates, ['2028-06-11']);
+  code2({ dates: ['2028-06-12'], price: 450 }, '2026-12-12', 'INVALID_DATES');
+});
+
+function code2(body, today, expected) {
+  assert.throws(() => validatePriceUpdate(body, today), err => err.code === expected, JSON.stringify(body));
+}

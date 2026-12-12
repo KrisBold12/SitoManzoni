@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { passwordMatches, signSession, verifySession } from './admin-auth.mjs';
+import { passwordMatches, readCookie, signSession, verifySession } from './admin-auth.mjs';
 
 const SECRET = 'test-secret';
 const NOW = 1_800_000_000_000;
@@ -33,4 +33,9 @@ test('passwordMatches compares exactly', () => {
   assert.equal(passwordMatches('a', 'a'), true);
   assert.equal(passwordMatches('a', 'b'), false);
   assert.equal(passwordMatches('a', ''), false);
+});
+
+test('a cookie that is not valid percent-encoding is ignored, not thrown', () => {
+  assert.equal(readCookie({ headers: { cookie: 'admin_session=%zz' } }, 'admin_session'), undefined);
+  assert.equal(readCookie({ headers: { cookie: 'a=1; admin_session=12.ab' } }, 'admin_session'), '12.ab');
 });

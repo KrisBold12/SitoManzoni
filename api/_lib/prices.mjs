@@ -8,6 +8,9 @@ import { redis } from './store.mjs';
 // Prices are whole euros per night. A day either has its own price (an
 // override set from the admin page) or costs the base price.
 
+/** How far ahead day prices are shown and can be set: about 18 months. */
+export const PRICE_DAYS = 548;
+
 const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'server', 'data', 'prices.json');
 
 /** The cost of a stay: the price of each night in [checkIn, checkOut), in cents. */

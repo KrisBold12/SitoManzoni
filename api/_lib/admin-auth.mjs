@@ -38,10 +38,15 @@ function settings() {
   return { password, secret };
 }
 
-function readCookie(req, name) {
+export function readCookie(req, name) {
   for (const part of (req.headers.cookie || '').split(';')) {
     const [key, ...rest] = part.trim().split('=');
-    if (key === name) return decodeURIComponent(rest.join('='));
+    if (key !== name) continue;
+    try {
+      return decodeURIComponent(rest.join('='));
+    } catch {
+      return undefined; // Not valid percent-encoding: treat as no session.
+    }
   }
   return undefined;
 }

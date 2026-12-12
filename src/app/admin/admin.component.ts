@@ -82,6 +82,8 @@ export class AdminComponent implements OnInit {
     } else if (status === 401) {
       this.view = 'login';
       this.error = 'La sessione è scaduta. Entra di nuovo.';
+    } else if (status === 400 && code === 'INVALID_DATES') {
+      this.error = 'I prezzi si possono impostare solo per i prossimi 18 mesi.';
     } else if (status === 400) {
       this.error = `Controlla i valori: i prezzi sono in euro interi, da ${MIN_PRICE} a ${MAX_PRICE.toLocaleString('it-IT')} €.`;
     } else if (status === 0) {

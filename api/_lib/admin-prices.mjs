@@ -1,12 +1,11 @@
 import { HttpError } from './http.mjs';
 import { addDays, isIsoDate, todayIso } from './dates.mjs';
-import { getPricing, pricesInRange, resetDayPrices, setBasePrice, setDayPrices } from './prices.mjs';
+import { PRICE_DAYS, getPricing, pricesInRange, resetDayPrices, setBasePrice, setDayPrices } from './prices.mjs';
 import { occupiedNights } from './availability.mjs';
 
 export const MIN_PRICE = 1;
 export const MAX_PRICE = 10000;
 const MAX_DATES = 400;
-const PRICE_DAYS = 548;
 
 function isPrice(value) {
   return Number.isInteger(value) && value >= MIN_PRICE && value <= MAX_PRICE;
@@ -14,9 +13,10 @@ function isPrice(value) {
 
 /**
  * Checks an admin update: either { dates, price } (price null resets the days
- * to the base price) or { basePrice }.
+ * to the base price) or { basePrice }. Days must fall in the window the
+ * calendars show, so a guest never pays a price they could not see.
  */
-export function validatePriceUpdate(body) {
+export function validatePriceUpdate(body, today = todayIso()) {
   if (body && 'basePrice' in body) {
     if (!isPrice(body.basePrice)) {
       throw new HttpError(400, 'INVALID_PRICE', `Prices are whole euros from ${MIN_PRICE} to ${MAX_PRICE}.`);
@@ -26,6 +26,10 @@ export function validatePriceUpdate(body) {
   const dates = body?.dates;
   if (!Array.isArray(dates) || dates.length === 0 || dates.length > MAX_DATES || !dates.every(isIsoDate)) {
     throw new HttpError(400, 'INVALID_DATES', `Select between 1 and ${MAX_DATES} valid days.`);
+  }
+  const end = addDays(today, PRICE_DAYS);
+  if (dates.some(date => date >= end)) {
+    throw new HttpError(400, 'INVALID_DATES', `Prices can be set up to ${end}.`);
   }
   const price = body.price ?? null;
   if (price !== null && !isPrice(price)) {
