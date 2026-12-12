@@ -15,6 +15,7 @@ const { default: health } = await import('../api/health.mjs');
 const { default: adminLogin } = await import('../api/admin/login.mjs');
 const { default: adminLogout } = await import('../api/admin/logout.mjs');
 const { default: adminSession } = await import('../api/admin/session.mjs');
+const { default: adminPrices } = await import('../api/admin/prices.mjs');
 
 const port = Number(process.env.PORT) || 3000;
 const app = express();
@@ -30,6 +31,7 @@ app.all('/api/health', health);
 app.all('/api/admin/login', adminLogin);
 app.all('/api/admin/logout', adminLogout);
 app.all('/api/admin/session', adminSession);
+app.all('/api/admin/prices', adminPrices);
 app.all('/calendar/bookings.ics', calendar);
 
 app.listen(port, () => {

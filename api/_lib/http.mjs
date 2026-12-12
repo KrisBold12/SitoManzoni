@@ -7,14 +7,15 @@ export class HttpError extends Error {
 }
 
 /**
- * Wraps a handler so it works the same as a Vercel function and as an Express
+ * Wraps a handler (one method, or an array of them) so it works the same as a Vercel function and as an Express
  * route: checks the method and turns errors into { code, message } JSON.
  */
 export function route(method, fn) {
+  const methods = [].concat(method);
   return async (req, res) => {
-    if (req.method !== method) {
-      res.setHeader('Allow', method);
-      return res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: `Use ${method}.` });
+    if (!methods.includes(req.method)) {
+      res.setHeader('Allow', methods.join(', '));
+      return res.status(405).json({ code: 'METHOD_NOT_ALLOWED', message: `Use ${methods.join(' or ')}.` });
     }
     try {
       await fn(req, res);
