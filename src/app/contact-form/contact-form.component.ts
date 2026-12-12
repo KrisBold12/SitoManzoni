@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { I18nService } from '../services/i18n.service';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmailService } from '../services/email.service';
 
@@ -11,6 +12,7 @@ import { EmailService } from '../services/email.service';
 })
 export class ContactFormComponent {
   private readonly fb = inject(FormBuilder);
+  readonly i = inject(I18nService);
   private readonly emailService = inject(EmailService);
 
   readonly form = this.fb.nonNullable.group({

@@ -2,9 +2,9 @@
   <div class="panel">
     @if (step !== 'done') {
       <ol class="steps">
-        @for (s of steps; track s.id; let i = $index) {
-          <li [class.current]="s.id === step" [class.past]="i < stepIndex" [attr.aria-current]="s.id === step ? 'step' : null">
-            <span class="num">{{ i + 1 }}</span>{{ s.label }}
+        @for (s of steps; track s.id; let n = $index) {
+          <li [class.current]="s.id === step" [class.past]="n < stepIndex" [attr.aria-current]="s.id === step ? 'step' : null">
+            <span class="num">{{ n + 1 }}</span>{{ i.t(s.label) }}
           </li>
         }
       </ol>
@@ -14,14 +14,9 @@
       @case ('dates') {
         @if (availability) {
           @if (!availability.paymentsEnabled) {
-            <p class="notice">
-              Online booking opens soon. Until then, write to us below to book.
-            </p>
+            <p class="notice">{{ i.t('book.soon') }}</p>
           } @else if (!availability.complete) {
-            <p class="notice">
-              Some bookings could not be loaded, so you can browse the calendar but not pay right now.
-              Try again later, or write to us below.
-            </p>
+            <p class="notice">{{ i.t('book.incomplete') }}</p>
           }
           <app-calendario
             [occupied]="occupied"
@@ -33,20 +28,20 @@
         } @else if (loadError) {
           <div class="notice" role="alert">
             {{ loadError }}
-            <button type="button" class="btn btn-quiet retry" (click)="loadAvailability()">Try again</button>
+            <button type="button" class="btn btn-quiet retry" (click)="loadAvailability()">{{ i.t('book.retry') }}</button>
           </div>
         } @else {
-          <p class="placeholder">Loading availability…</p>
+          <p class="placeholder">{{ i.t('book.loading') }}</p>
         }
       }
 
       @case ('details') {
-        <h3 class="panel-title">Who's coming?</h3>
+        <h3 class="panel-title">{{ i.t('book.whoTitle') }}</h3>
         <app-user-info [initial]="guest" (submitted)="onDetails($event)" (back)="go('dates')" />
       }
 
       @case ('payment') {
-        <h3 class="panel-title">Payment</h3>
+        <h3 class="panel-title">{{ i.t('book.paymentTitle') }}</h3>
         @defer (on immediate) {
           <app-payment
             [stay]="{ checkIn: checkIn!, checkOut: checkOut!, guests: guests }"
@@ -54,54 +49,51 @@
             (total)="serverTotal = $event"
             (paid)="onPaid($event)" />
         } @placeholder {
-          <p class="placeholder">Loading the secure payment form…</p>
+          <p class="placeholder">{{ i.t('book.loadingPayment') }}</p>
         }
-        <button type="button" class="btn btn-quiet back" (click)="go('details')">Back to your details</button>
+        <button type="button" class="btn btn-quiet back" (click)="go('details')">{{ i.t('book.backToDetails') }}</button>
       }
 
       @case ('done') {
         <div class="done" role="status">
           @if (confirming) {
-            <h3 class="panel-title">Confirming your booking…</h3>
-            <p>Your payment went through. We're recording your stay now.</p>
+            <h3 class="panel-title">{{ i.t('book.confirming') }}</h3>
+            <p>{{ i.t('book.confirmingText') }}</p>
           } @else if (confirmError) {
-            <h3 class="panel-title">Payment received</h3>
+            <h3 class="panel-title">{{ i.t('book.received') }}</h3>
             <p class="notice">{{ confirmError }}</p>
           } @else if (booking) {
-            <h3 class="panel-title">You're booked, {{ guest?.firstName }}.</h3>
-            <p>
-              We'll see you on {{ formatDate(booking.checkIn) }}. We've received your booking and will
-              email {{ guest?.email }} with arrival details.
-            </p>
-            <p class="ref">Booking reference: <strong>{{ booking.bookingId }}</strong></p>
+            <h3 class="panel-title">{{ i.t('book.doneTitle', { name: guest?.firstName ?? '' }) }}</h3>
+            <p>{{ i.t('book.doneText', { date: date(booking.checkIn), email: guest?.email ?? '' }) }}</p>
+            <p class="ref">{{ i.t('book.reference') }} <strong>{{ booking.bookingId }}</strong></p>
           }
           @if (!confirming) {
-            <button type="button" class="btn btn-quiet" (click)="startOver()">Make another booking</button>
+            <button type="button" class="btn btn-quiet" (click)="startOver()">{{ i.t('book.again') }}</button>
           }
         </div>
       }
     }
   </div>
 
-  <aside class="summary" aria-label="Your stay">
-    <h3>Your stay</h3>
+  <aside class="summary" [attr.aria-label]="i.t('summary.title')">
+    <h3>{{ i.t('summary.title') }}</h3>
     <dl>
       <div>
-        <dt>Check-in</dt>
-        <dd>{{ checkIn ? formatDate(checkIn) : 'Choose a date' }}</dd>
+        <dt>{{ i.t('summary.checkIn') }}</dt>
+        <dd>{{ checkIn ? date(checkIn) : i.t('summary.choose') }}</dd>
       </div>
       <div>
-        <dt>Check-out</dt>
-        <dd>{{ checkOut ? formatDate(checkOut) : (checkIn ? 'Choose a date' : '–') }}</dd>
+        <dt>{{ i.t('summary.checkOut') }}</dt>
+        <dd>{{ checkOut ? date(checkOut) : (checkIn ? i.t('summary.choose') : '–') }}</dd>
       </div>
       <div>
-        <dt>Guests</dt>
+        <dt>{{ i.t('summary.guests') }}</dt>
         <dd>
           @if (step === 'dates') {
             <span class="stepper">
-              <button type="button" (click)="changeGuests(-1)" [disabled]="guests <= 1" aria-label="One guest fewer">−</button>
+              <button type="button" (click)="changeGuests(-1)" [disabled]="guests <= 1" [attr.aria-label]="i.t('summary.fewer')">−</button>
               <output aria-live="polite">{{ guests }}</output>
-              <button type="button" (click)="changeGuests(1)" [disabled]="guests >= (availability?.maxGuests ?? 4)" aria-label="One guest more">+</button>
+              <button type="button" (click)="changeGuests(1)" [disabled]="guests >= (availability?.maxGuests ?? 4)" [attr.aria-label]="i.t('summary.more')">+</button>
             </span>
           } @else {
             {{ guests }}
@@ -112,20 +104,20 @@
 
     <div class="total">
       @if (nights) {
-        <span>{{ nights }} night{{ nights === 1 ? '' : 's' }} × {{ pricePerNightLabel }}</span>
+        <span>{{ nights }} {{ i.t(nights === 1 ? 'summary.night' : 'summary.nights') }} × {{ pricePerNightLabel }}</span>
         <strong>{{ totalLabel }}</strong>
       } @else if (pricePerNightLabel) {
-        <span>From</span>
-        <strong>{{ pricePerNightLabel }} <small>/ night</small></strong>
+        <span>{{ i.t('summary.from') }}</span>
+        <strong>{{ pricePerNightLabel }} <small>{{ i.t('summary.perNight') }}</small></strong>
       }
     </div>
 
     @if (step === 'dates') {
       <button type="button" class="btn btn-primary next" [disabled]="!datesChosen || !availability?.complete || !availability?.paymentsEnabled" (click)="go('details')">
-        Continue
+        {{ i.t('summary.continue') }}
       </button>
       @if (!datesChosen) {
-        <p class="hint">Select your check-in and check-out days on the calendar.</p>
+        <p class="hint">{{ i.t('summary.hint') }}</p>
       }
     }
   </aside>

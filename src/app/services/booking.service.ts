@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { environment } from '../../environments/environment';
+import { I18nService, MessageKey } from './i18n.service';
 
 export interface Availability {
   /** Nights already taken, as YYYY-MM-DD. A night is the date you sleep there. */
@@ -42,19 +43,26 @@ export interface Booking {
   testMode: boolean;
 }
 
-/** Reads the server's { message } so the guest sees why, not a status code. */
-export function errorMessage(error: unknown, fallback: string): string {
+/**
+ * Turns an API failure into a message in the visitor's language. The API's
+ * { code } picks the text; parse errors or an HTML page from a missing backend
+ * are never shown as-is.
+ */
+export function errorMessage(error: unknown, i18n: I18nService, fallback: MessageKey): string {
   if (error instanceof HttpErrorResponse) {
-    if (error.status === 0) return 'Could not reach the booking service. Check your connection and try again.';
-    // Only trust messages from our API ({ code, message }); a parse error or an
-    // HTML page from a missing backend must not be shown to guests.
-    if (error.status >= 400 && typeof error.error?.code === 'string' && typeof error.error?.message === 'string') {
-      return error.error.message;
-    }
-    if (error.status === 200 || error.status === 404) return 'Online booking is not available right now. Write to us below to book.';
+    if (error.status === 0) return i18n.t('err.network');
+    const key = `err.${error.error?.code}`;
+    if (error.status >= 400 && key in ERROR_KEYS) return i18n.t(key as MessageKey);
+    if (error.status === 200 || error.status === 404) return i18n.t('err.unavailable');
   }
-  return fallback;
+  return i18n.t(fallback);
 }
+
+const ERROR_KEYS = Object.fromEntries(
+  ['INVALID_DATES', 'CHECKIN_TOO_SOON', 'INVALID_RANGE', 'STAY_TOO_LONG', 'INVALID_GUESTS', 'AVAILABILITY_UNKNOWN',
+    'DATES_TAKEN', 'PAYMENT_START_FAILED', 'PAYMENTS_NOT_CONFIGURED', 'PAYMENT_NOT_COMPLETED',
+    'DATES_TAKEN_AFTER_PAYMENT', 'SERVER_ERROR'].map(code => [`err.${code}`, true]),
+);
 
 @Injectable({ providedIn: 'root' })
 export class BookingService {

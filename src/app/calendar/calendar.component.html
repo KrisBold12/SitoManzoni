@@ -1,19 +1,19 @@
 <div class="calendar" (mouseleave)="preview(null)">
   <div class="nav">
-    <button type="button" class="nav-btn" (click)="shift(-1)" [disabled]="!canGoBack" aria-label="Previous month">
+    <button type="button" class="nav-btn" (click)="shift(-1)" [disabled]="!canGoBack" [attr.aria-label]="i.t('cal.prev')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
     </button>
-    <button type="button" class="nav-btn" (click)="shift(1)" aria-label="Next month">
+    <button type="button" class="nav-btn" (click)="shift(1)" [attr.aria-label]="i.t('cal.next')">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
     </button>
   </div>
 
   <div class="months">
-    @for (month of months; track month.title) {
+    @for (month of months; track month.year * 12 + month.month) {
       <div class="month">
-        <h3 class="month-title">{{ month.title }}</h3>
-        <div class="grid" role="grid" [attr.aria-label]="month.title">
-          @for (w of weekdays; track w) {
+        <h3 class="month-title">{{ monthTitle(month) }}</h3>
+        <div class="grid" role="grid" [attr.aria-label]="monthTitle(month)">
+          @for (w of weekdays; track $index) {
             <span class="weekday" aria-hidden="true">{{ w }}</span>
           }
           @for (blank of month.offset; track $index) {
@@ -23,13 +23,13 @@
             <button
               type="button"
               class="day"
-              [class.taken]="day.taken && !day.selectable"
+              [class.taken]="day.blocked"
               [class.past]="day.past"
               [class.start]="day.start"
               [class.end]="day.end"
               [class.in-range]="day.inRange"
               [disabled]="!day.selectable"
-              [attr.aria-label]="day.ariaLabel"
+              [attr.aria-label]="dayLabel(day)"
               [attr.aria-pressed]="day.start || day.end"
               (click)="pick(day)"
               (mouseenter)="preview(day)"
@@ -43,11 +43,11 @@
   </div>
 
   <div class="legend">
-    <span><i class="swatch free"></i>Available</span>
-    <span><i class="swatch taken"></i>Booked</span>
-    <span><i class="swatch chosen"></i>Your stay</span>
+    <span><i class="swatch free"></i>{{ i.t('cal.available') }}</span>
+    <span><i class="swatch taken"></i>{{ i.t('cal.booked') }}</span>
+    <span><i class="swatch chosen"></i>{{ i.t('cal.yourStay') }}</span>
     @if (checkIn) {
-      <button type="button" class="clear" (click)="clear()">Clear dates</button>
+      <button type="button" class="clear" (click)="clear()">{{ i.t('cal.clear') }}</button>
     }
   </div>
 </div>

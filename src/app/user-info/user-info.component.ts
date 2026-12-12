@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { I18nService } from '../services/i18n.service';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 
 export interface GuestDetails {
@@ -27,6 +28,7 @@ export class UserInfoComponent implements OnInit {
   @Output() back = new EventEmitter<void>();
 
   private readonly fb = inject(FormBuilder);
+  readonly i = inject(I18nService);
 
   readonly form = this.fb.nonNullable.group(
     {

@@ -1,11 +1,11 @@
 @if (testMode) {
-  <p class="notice ok">Test mode: no real payment is taken. Use card 4242 4242 4242 4242, any future date and any CVC.</p>
+  <p class="notice ok">{{ i.t('pay.testMode') }}</p>
 }
 
 <div #element class="element" [class.hidden]="fatal"></div>
 
 @if (!ready && !fatal) {
-  <p class="loading">Loading the secure payment form…</p>
+  <p class="loading">{{ i.t('pay.loading') }}</p>
 }
 
 @if (error) {
@@ -14,7 +14,7 @@
 
 @if (!fatal) {
   <button type="button" class="btn btn-primary pay" [disabled]="!ready || paying" (click)="pay()">
-    {{ paying ? 'Paying…' : amountLabel ? 'Pay ' + amountLabel : 'Pay' }}
+    {{ paying ? i.t('pay.paying') : amount !== null ? i.t('pay.payAmount', { amount: amountLabel }) : i.t('pay.pay') }}
   </button>
-  <p class="small">Payments are processed by Stripe. Your card details never reach our server.</p>
+  <p class="small">{{ i.t('pay.stripe') }}</p>
 }

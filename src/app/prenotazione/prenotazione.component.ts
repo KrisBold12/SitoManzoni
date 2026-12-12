@@ -6,6 +6,7 @@ import { GuestDetails, UserInfoComponent } from '../user-info/user-info.componen
 import { Availability, Booking, BookingService, errorMessage } from '../services/booking.service';
 import { EmailService } from '../services/email.service';
 import { formatDate, formatEuros, nightsBetween } from '../services/dates';
+import { I18nService, MessageKey } from '../services/i18n.service';
 
 type Step = 'dates' | 'details' | 'payment' | 'done';
 
@@ -21,11 +22,12 @@ export class PrenotazioneComponent implements OnInit {
   private readonly emailService = inject(EmailService);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly i = inject(I18nService);
 
-  readonly steps: { id: Step; label: string }[] = [
-    { id: 'dates', label: 'Dates' },
-    { id: 'details', label: 'Your details' },
-    { id: 'payment', label: 'Payment' },
+  readonly steps: { id: Step; label: MessageKey }[] = [
+    { id: 'dates', label: 'book.step.dates' },
+    { id: 'details', label: 'book.step.details' },
+    { id: 'payment', label: 'book.step.payment' },
   ];
 
   step: Step = 'dates';
@@ -45,7 +47,9 @@ export class PrenotazioneComponent implements OnInit {
   confirmError = '';
   booking: Booking | null = null;
 
-  readonly formatDate = formatDate;
+  date(iso: string | null): string {
+    return formatDate(iso, this.i.locale);
+  }
 
   ngOnInit(): void {
     if (this.isBrowser) this.loadAvailability();
@@ -58,7 +62,7 @@ export class PrenotazioneComponent implements OnInit {
       this.occupied = new Set(this.availability.occupied);
       this.guests = Math.min(this.guests, this.availability.maxGuests);
     } catch (error) {
-      this.loadError = errorMessage(error, 'Availability could not be loaded.');
+      this.loadError = errorMessage(error, this.i, 'err.loadAvailability');
     }
   }
 
@@ -71,13 +75,14 @@ export class PrenotazioneComponent implements OnInit {
   }
 
   get totalLabel(): string {
-    if (this.serverTotal !== null) return formatEuros(this.serverTotal);
+    const locale = this.i.locale;
+    if (this.serverTotal !== null) return formatEuros(this.serverTotal, locale);
     if (!this.availability || !this.nights) return '';
-    return formatEuros(this.nights * this.availability.pricePerNight * 100);
+    return formatEuros(this.nights * this.availability.pricePerNight * 100, locale);
   }
 
   get pricePerNightLabel(): string {
-    return this.availability ? formatEuros(this.availability.pricePerNight * 100) : '';
+    return this.availability ? formatEuros(this.availability.pricePerNight * 100, this.i.locale) : '';
   }
 
   get datesChosen(): boolean {
@@ -119,8 +124,9 @@ export class PrenotazioneComponent implements OnInit {
     try {
       this.booking = await this.bookingService.confirm(event.paymentIntentId, name, guest.email);
     } catch (error) {
-      this.confirmError = errorMessage(error,
-        'Your payment went through, but we could not record the booking automatically. We have your payment and will confirm by email.');
+      // A refusal from the API (e.g. dates taken meanwhile) explains itself;
+      // anything else gets the reassuring "we have your payment" text.
+      this.confirmError = errorMessage(error, this.i, 'book.confirmFailed');
     } finally {
       this.confirming = false;
     }

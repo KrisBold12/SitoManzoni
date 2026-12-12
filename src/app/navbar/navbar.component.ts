@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18nService, Lang, MessageKey } from '../services/i18n.service';
 
 @Component({
   selector: 'app-navbar',
@@ -7,11 +8,18 @@ import { Component } from '@angular/core';
   styleUrls: ['./navbar.component.css'],
 })
 export class NavbarComponent {
-  readonly links = [
-    { id: 'apartment', label: 'The apartment' },
-    { id: 'location', label: 'Location' },
-    { id: 'photos', label: 'Photos' },
-    { id: 'contact', label: 'Contact' },
+  readonly i = inject(I18nService);
+
+  readonly links: { id: string; label: MessageKey }[] = [
+    { id: 'apartment', label: 'nav.apartment' },
+    { id: 'location', label: 'nav.location' },
+    { id: 'photos', label: 'nav.photos' },
+    { id: 'contact', label: 'nav.contact' },
+  ];
+
+  readonly languages: { code: Lang; label: string; name: string }[] = [
+    { code: 'it', label: 'IT', name: 'Italiano' },
+    { code: 'en', label: 'EN', name: 'English' },
   ];
 
   menuOpen = false;

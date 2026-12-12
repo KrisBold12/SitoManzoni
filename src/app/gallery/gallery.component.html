@@ -3,35 +3,35 @@
   tabindex="0"
   role="region"
   aria-roledescription="carousel"
-  aria-label="Apartment photos. Use the arrow keys to browse."
+  [attr.aria-label]="i.t('gallery.region')"
   (keydown)="onKeydown($event)"
   (touchstart)="onTouchStart($event)"
   (touchend)="onTouchEnd($event)">
   <img
     [src]="current.src"
-    [alt]="current.alt"
+    [alt]="alt(currentIndex)"
     [class.loading]="loading"
     (load)="loading = false"
     (error)="loading = false">
 
-  <button class="arrow prev" type="button" (click)="prev()" aria-label="Previous photo">
+  <button class="arrow prev" type="button" (click)="prev()" [attr.aria-label]="i.t('gallery.prev')">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
   </button>
-  <button class="arrow next" type="button" (click)="next()" aria-label="Next photo">
+  <button class="arrow next" type="button" (click)="next()" [attr.aria-label]="i.t('gallery.next')">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
   </button>
 
   <p class="count" aria-live="polite">{{ currentIndex + 1 }} / {{ images.length }}</p>
 </div>
 
-<div class="thumbs" role="group" aria-label="Choose a photo">
-  @for (image of images; track image.src; let i = $index) {
+<div class="thumbs" role="group" [attr.aria-label]="i.t('gallery.choose')">
+  @for (image of images; track image.src; let n = $index) {
     <button
       type="button"
-      [class.active]="i === currentIndex"
-      [attr.aria-current]="i === currentIndex"
-      [attr.aria-label]="image.alt"
-      (click)="go(i)">
+      [class.active]="n === currentIndex"
+      [attr.aria-current]="n === currentIndex"
+      [attr.aria-label]="alt(n)"
+      (click)="go(n)">
       <img [src]="image.src" alt="" loading="lazy">
     </button>
   }

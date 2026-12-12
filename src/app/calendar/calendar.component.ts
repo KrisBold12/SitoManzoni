@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
-import { addDays, formatDate, toIso } from '../services/dates';
+import { Component, EventEmitter, Input, OnChanges, Output, inject } from '@angular/core';
+import { addDays, formatDate, formatMonth, toIso, weekdayNames } from '../services/dates';
+import { I18nService } from '../services/i18n.service';
 
 export interface DateRange {
   checkIn: string | null;
@@ -17,17 +18,17 @@ interface Day {
   start: boolean;
   end: boolean;
   inRange: boolean;
-  ariaLabel: string;
+  /** Taken by someone else, and not usable even as a check-out day. */
+  blocked: boolean;
 }
 
 interface Month {
-  title: string;
+  year: number;
+  month: number;
   /** Empty cells before day 1, so the grid starts on Monday. */
   offset: number[];
   days: Day[];
 }
-
-const monthTitle = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 /**
  * A two-click range picker. First click picks the check-in night, second the
@@ -54,7 +55,23 @@ export class CalendarComponent implements OnChanges {
   hover: string | null = null;
   months: Month[] = [];
 
-  readonly weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
+  readonly i = inject(I18nService);
+
+  get weekdays(): string[] {
+    return weekdayNames(this.i.locale);
+  }
+
+  monthTitle(month: Month): string {
+    return formatMonth(month.year, month.month, this.i.locale);
+  }
+
+  dayLabel(day: Day): string {
+    let label = formatDate(day.iso, this.i.locale);
+    if (day.start) label += `, ${this.i.t('cal.ariaCheckIn')}`;
+    else if (day.iso === this.checkOut) label += `, ${this.i.t('cal.ariaCheckOut')}`;
+    else if (day.blocked) label += `, ${this.i.t('cal.ariaBooked')}`;
+    return label;
+  }
 
   ngOnChanges(): void {
     if (!this.viewYear) {
@@ -136,14 +153,12 @@ export class CalendarComponent implements OnChanges {
         const start = iso === this.checkIn;
         const end = iso === this.checkOut || (!this.checkOut && iso === this.hover);
         const inRange = !!this.checkIn && !!rangeEnd && iso > this.checkIn && iso < rangeEnd;
-        let ariaLabel = formatDate(iso);
-        if (start) ariaLabel += ', check-in';
-        else if (iso === this.checkOut) ariaLabel += ', check-out';
-        else if (taken && !asCheckOut) ariaLabel += ', booked';
-        days.push({ iso, label: d, selectable, taken, past, start, end, inRange, ariaLabel });
+        const blocked = taken && !asCheckOut;
+        days.push({ iso, label: d, selectable, taken, past, start, end, inRange, blocked });
       }
       return {
-        title: monthTitle.format(first),
+        year: y,
+        month: m,
         offset: Array.from({ length: (first.getUTCDay() + 6) % 7 }),
         days,
       };

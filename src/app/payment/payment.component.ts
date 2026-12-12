@@ -2,6 +2,7 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, O
 import { Stripe, StripeElements, loadStripe } from '@stripe/stripe-js';
 import { BookingService, Stay, errorMessage } from '../services/booking.service';
 import { formatEuros } from '../services/dates';
+import { I18nService } from '../services/i18n.service';
 
 /**
  * Starts a payment on the server (which sets the price), shows Stripe's card
@@ -23,11 +24,17 @@ export class PaymentComponent implements AfterViewInit, OnDestroy {
   @ViewChild('element', { static: true }) elementHost!: ElementRef<HTMLElement>;
 
   private readonly booking = inject(BookingService);
+  readonly i = inject(I18nService);
   private stripe: Stripe | null = null;
   private elements: StripeElements | null = null;
   private destroyed = false;
 
-  amountLabel = '';
+  /** Total in cents once the server has priced the stay. */
+  amount: number | null = null;
+
+  get amountLabel(): string {
+    return this.amount === null ? '' : formatEuros(this.amount, this.i.locale);
+  }
   testMode = false;
   ready = false;
   paying = false;
@@ -45,10 +52,11 @@ export class PaymentComponent implements AfterViewInit, OnDestroy {
       if (!stripe) throw new Error('Stripe did not load');
 
       this.stripe = stripe;
-      this.amountLabel = formatEuros(start.amount);
+      this.amount = start.amount;
       this.total.emit(start.amount);
       this.elements = stripe.elements({
         clientSecret: start.clientSecret,
+        locale: this.i.lang(),
         appearance: {
           theme: 'stripe',
           variables: {
@@ -68,7 +76,7 @@ export class PaymentComponent implements AfterViewInit, OnDestroy {
       element.mount(this.elementHost.nativeElement);
     } catch (error) {
       this.fatal = true;
-      this.error = errorMessage(error, 'The payment form could not be loaded. Refresh the page and try again.');
+      this.error = errorMessage(error, this.i, 'pay.loadFailed');
     }
   }
 
@@ -90,11 +98,12 @@ export class PaymentComponent implements AfterViewInit, OnDestroy {
     this.paying = false;
     if (error) {
       // Card problems come with a message meant for the cardholder.
-      this.error = error.message ?? 'The payment did not go through. Check your card details and try again.';
+      // Stripe already localises these (elements locale above).
+      this.error = error.message ?? this.i.t('pay.failed');
     } else if (paymentIntent?.status === 'succeeded') {
       this.paid.emit({ paymentIntentId: paymentIntent.id });
     } else {
-      this.error = 'The payment is still processing. Do not pay again: we will email you once it completes.';
+      this.error = this.i.t('pay.processing');
     }
   }
 }

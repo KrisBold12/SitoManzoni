@@ -26,6 +26,41 @@
   display: flex;
   align-items: center;
   gap: 1.75rem;
+}
+
+/* The language switch sits next to the brand's opposite end on every width. */
+.langs {
+  order: 2;
+  display: flex;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.langs button {
+  min-width: 2.4rem;
+  height: 2.1rem;
+  padding: 0 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: 600 0.8rem / 1 var(--sans);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.langs button + button {
+  border-left: 1px solid var(--line);
+}
+
+.langs button.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.menu {
+  order: 1;
   margin-left: auto;
 }
 
@@ -46,8 +81,8 @@
 }
 
 .toggle {
+  order: 3;
   display: none;
-  margin-left: auto;
   width: 2.75rem;
   height: 2.75rem;
   border: 0;
@@ -98,8 +133,25 @@
 }
 
 @media (max-width: 860px) {
+  .bar {
+    gap: 0.75rem;
+  }
+
+  .brand {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .langs {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
   .toggle {
     display: block;
+    flex-shrink: 0;
+    margin-right: -0.5rem;
   }
 
   .menu {
@@ -129,5 +181,16 @@
   .book {
     margin-top: 1rem;
     min-height: 3rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand {
+    font-size: 0.98rem;
+  }
+
+  .langs button {
+    min-width: 2.1rem;
+    padding: 0 0.35rem;
   }
 }

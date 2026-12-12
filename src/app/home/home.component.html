@@ -4,29 +4,26 @@
   <section class="hero">
     <div class="hero-text">
       <h1>The Window on&nbsp;the&nbsp;Dome</h1>
-      <p class="lede">
-        A one-bedroom apartment on Via Manzoni, in the centre of Como.
-        From the balcony you look straight onto the cathedral dome.
-      </p>
+      <p class="lede">{{ i.t('hero.lede') }}</p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="#book">Check availability</a>
-        <a class="hero-link" href="#photos">See the photos</a>
+        <a class="btn btn-primary" href="#book">{{ i.t('hero.cta') }}</a>
+        <a class="hero-link" href="#photos">{{ i.t('hero.photos') }}</a>
       </div>
     </div>
 
     <figure class="window">
       <img
         src="assets/images/casa2.jpg"
-        alt="The view from the balcony: Via Manzoni and the green copper dome of Como cathedral"
+        [alt]="i.t('hero.alt')"
         width="1024" height="768"
         fetchpriority="high">
-      <figcaption>The view from the balcony</figcaption>
+      <figcaption>{{ i.t('hero.caption') }}</figcaption>
     </figure>
 
     <dl class="facts">
       @for (fact of facts; track fact.label) {
         <div>
-          <dt>{{ fact.label }}</dt>
+          <dt>{{ i.t(fact.label) }}</dt>
           <dd>{{ fact.value }}</dd>
         </div>
       }
@@ -34,40 +31,31 @@
   </section>
 
   <section id="apartment" class="band split">
-    <h2>The apartment</h2>
+    <h2>{{ i.t('apartment.title') }}</h2>
     <div>
-      <p>
-        The apartment sleeps up to four: a double bedroom, a living room with a
-        comfortable sofa bed, and two bathrooms, so nobody waits in the morning.
-      </p>
-      <p>
-        Restaurants, bars and shops are all within walking distance, and the lake
-        is a short stroll away: city life and lakeside walks from the same front door.
-      </p>
-      <h3>In the apartment</h3>
+      <p>{{ i.t('apartment.p1') }}</p>
+      <p>{{ i.t('apartment.p2') }}</p>
+      <h3>{{ i.t('apartment.amenities') }}</h3>
       <ul class="amenities">
         @for (item of amenities; track item) {
-          <li>{{ item }}</li>
+          <li>{{ i.t(item) }}</li>
         }
       </ul>
     </div>
   </section>
 
   <section id="location" class="band split">
-    <h2>Location</h2>
+    <h2>{{ i.t('location.title') }}</h2>
     <div class="location">
       <div>
-        <p>
-          Via Alessandro Manzoni 2, 22100 Como. The cathedral is across the street,
-          the lakefront a short walk away, and the train station about five minutes on foot.
-        </p>
+        <p>{{ i.t('location.text') }}</p>
         <a href="https://maps.google.com/?q=Via+Alessandro+Manzoni+2,+22100+Como" target="_blank" rel="noopener">
-          Open in Google Maps
+          {{ i.t('location.maps') }}
         </a>
       </div>
       <div class="map">
         <iframe
-          title="Map of Via Alessandro Manzoni 2, Como"
+          [title]="i.t('location.mapTitle')"
           src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d695.2298782752563!2d9.084653583149558!3d45.81287030159132!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47869db60a86b901%3A0x65ed0267ce0b6c0e!2sVia%20Alessandro%20Manzoni%2C%202%2C%2022100%20Como%20CO!5e0!3m2!1sen!2sit!4v1726330332227!5m2!1sen!2sit"
           loading="lazy"
           referrerpolicy="no-referrer-when-downgrade"></iframe>
@@ -76,22 +64,22 @@
   </section>
 
   <section id="photos" class="band">
-    <h2>Photos</h2>
+    <h2>{{ i.t('photos.title') }}</h2>
     <app-gallery />
   </section>
 
   <section id="book" class="band book">
     <div class="book-head">
-      <h2>Book your stay</h2>
-      <p>Pick your dates, tell us who's coming, and pay securely by card. You'll get a confirmation straight away.</p>
+      <h2>{{ i.t('book.title') }}</h2>
+      <p>{{ i.t('book.intro') }}</p>
     </div>
     <app-prenotazione />
   </section>
 
   <section id="contact" class="band split">
-    <h2>Contact</h2>
+    <h2>{{ i.t('contact.title') }}</h2>
     <div>
-      <p>Questions about the apartment, arrival times or a longer stay? Write to us and we'll reply by email.</p>
+      <p>{{ i.t('contact.intro') }}</p>
       <app-contact-form />
     </div>
   </section>

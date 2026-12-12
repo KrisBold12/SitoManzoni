@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { I18nService } from '../services/i18n.service';
 
 const PHOTOS = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 
@@ -9,10 +10,12 @@ const PHOTOS = [1, 2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
   styleUrls: ['./gallery.component.css'],
 })
 export class GalleryComponent {
-  readonly images = PHOTOS.map((n, i) => ({
-    src: `assets/images/casa${n}.jpg`,
-    alt: `Photo ${i + 1} of ${PHOTOS.length} of the apartment`,
-  }));
+  readonly i = inject(I18nService);
+  readonly images = PHOTOS.map(n => ({ src: `assets/images/casa${n}.jpg` }));
+
+  alt(index: number): string {
+    return this.i.t('gallery.alt', { n: index + 1, total: this.images.length });
+  }
 
   currentIndex = 0;
   loading = true;
