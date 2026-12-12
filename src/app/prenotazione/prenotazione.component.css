@@ -172,6 +172,8 @@
   font-family: var(--serif);
   font-size: var(--step-2);
   font-weight: 500;
+  /* The text cut keeps a 4 from reading as a 1 (see .facts dd on home). */
+  font-variation-settings: "opsz" 6;
   color: var(--ink);
   white-space: nowrap;
 }

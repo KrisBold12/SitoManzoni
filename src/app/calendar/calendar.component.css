@@ -75,8 +75,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.2rem;
-  aspect-ratio: 1;
-  min-height: 2.5rem;
+  height: 2.9rem;
   padding: 0;
   border: 0;
   border-radius: var(--radius);

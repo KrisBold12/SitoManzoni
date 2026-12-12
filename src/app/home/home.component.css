@@ -11,15 +11,15 @@ main {
     "text window"
     "facts window";
   column-gap: clamp(2rem, 6vw, 6rem);
-  align-items: end;
-  padding: clamp(2rem, 6vw, 5rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+  align-content: center;
+  padding: 2rem var(--gutter) 2.5rem;
   max-width: 82rem;
   margin: 0 auto;
 }
 
 .hero-text {
   grid-area: text;
-  align-self: center;
+  align-self: end;
 }
 
 h1 {
@@ -78,8 +78,9 @@ h1 {
   display: grid;
   grid-template-columns: repeat(4, auto);
   justify-content: start;
+  align-self: start;
   gap: 1.5rem 2.25rem;
-  margin: 3rem 0 0;
+  margin: 2.5rem 0 0;
   padding-top: 1.5rem;
   border-top: 1px solid var(--line);
 }
@@ -104,6 +105,10 @@ h1 {
   font-family: var(--serif);
   font-size: var(--step-3);
   line-height: 1;
+  /* Bodoni's display cut thins the 4's diagonal to a hairline, so at this
+     size it reads as a 1. The text cut keeps the strokes visible. */
+  font-variation-settings: "opsz" 6;
+  font-weight: 500;
 }
 
 .facts dt {
@@ -111,6 +116,25 @@ h1 {
   font-size: var(--step--1);
   color: var(--ink-soft);
   line-height: 1.35;
+}
+
+/* On a computer the whole first screen (title, window, facts) fits above
+   the fold: the window's height follows the viewport, not the column width.
+   Kept after the base rules above, which it overrides. */
+@media (min-width: 901px) {
+  .hero {
+    min-height: calc(100svh - 4rem);
+  }
+
+  .window {
+    justify-self: end;
+  }
+
+  .window img {
+    width: auto;
+    height: clamp(22rem, calc(100svh - 11rem), 44rem);
+    max-width: 100%;
+  }
 }
 
 /* -------------------------------------------------------------- Sections */
