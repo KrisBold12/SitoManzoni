@@ -13,5 +13,6 @@ export default route('GET', async (req, res) => {
     maxGuests: config.maxGuests,
     maxNights: config.maxNights,
     today: todayIso(),
+    paymentsEnabled: Boolean(config.stripeSecretKey && config.stripePublishableKey),
   });
 });

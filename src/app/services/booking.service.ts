@@ -12,6 +12,8 @@ export interface Availability {
   maxGuests: number;
   maxNights: number;
   today: string;
+  /** False when the Stripe keys are not set for this deployment. */
+  paymentsEnabled: boolean;
 }
 
 export interface Stay {
@@ -25,6 +27,9 @@ export interface PaymentStart extends Stay {
   amount: number;
   paymentIntentId: string;
   clientSecret: string;
+  /** Stripe publishable key for this deployment (test on dev, live on master). */
+  publishableKey: string;
+  testMode: boolean;
 }
 
 export interface Booking {
@@ -34,6 +39,7 @@ export interface Booking {
   nights: number;
   guests: number;
   amount: number;
+  testMode: boolean;
 }
 
 /** Reads the server's { message } so the guest sees why, not a status code. */

@@ -18,7 +18,13 @@ Some identifiers and comments are Italian (`prenotazione` = booking). The site c
 - `npm run build`: the production build, also run by Vercel.
 - `npx ng test --watch=false --browsers=ChromeHeadless`: Karma/Jasmine. To run one spec, change `describe`/`it` to `fdescribe`/`fit`.
 
-Production configuration lives in Vercel project env vars: `STRIPE_SECRET_KEY`, `PRICE_PER_NIGHT_EUR`, `BOOKING_ICAL_URL`, optionally `MAX_GUESTS` and `MAX_NIGHTS`, and `KV_REST_API_URL`/`KV_REST_API_TOKEN`, which are added by connecting Upstash Redis under Storage. See `server/.env.example`.
+Configuration lives in Vercel project env vars, split by environment:
+- **Production** (`master`, sito-manzoni.vercel.app) has real values: `STRIPE_SECRET_KEY` and `STRIPE_PUBLISHABLE_KEY` (live mode), the real `PRICE_PER_NIGHT_EUR` and `BOOKING_ICAL_URL`.
+- **Preview** (`dev` and other branches) has Stripe test keys and test values.
+- Both share one Upstash Redis (`KV_REST_API_URL`/`KV_REST_API_TOKEN`). Production stores bookings under the hash `bookings`, and everything else under `bookings:test` (`bookingsKey` in `api/_lib/config.mjs`).
+- Without both Stripe keys, or with keys from different modes, payments are switched off (`paymentsEnabled: false`). The Stripe publishable key reaches the browser from the API, not from `src/environments/`.
+
+The workflow: commit to `dev`, check its preview deployment, then fast-forward `master`. See `server/.env.example`.
 
 ## Architecture
 
@@ -38,6 +44,6 @@ Production configuration lives in Vercel project env vars: `STRIPE_SECRET_KEY`, 
 ## Gotchas
 
 - SSR and prerender run at build time. Anything that touches `window`, `document` or a browser SDK must sit behind `isPlatformBrowser`, `@defer` or a lazy `import()`.
-- Frontend config (API base URL, Stripe publishable key, EmailJS ids) lives in `src/environments/`. In production `apiBaseUrl` is `''`, meaning same origin, because the functions run on the same Vercel domain.
+- Frontend config (API base URL, EmailJS ids) lives in `src/environments/`. In production `apiBaseUrl` is `''`, meaning same origin, because the functions run on the same Vercel domain.
 - Never commit `server/.env`. The git history was rewritten once to remove leaked keys.
-- Branches: `master` (production, deployed by Vercel), `dev`, `refactor`. Local-only: `calendar`, `backup`.
+- Branches: `master` (production), `dev` (test, deployed as a Vercel preview), `refactor` (old work branch). Local-only: `calendar`, `backup`. Switching to commits from before `432d621` deletes `server/node_modules` from disk (it used to be tracked): rerun `npm install` in `server/`.

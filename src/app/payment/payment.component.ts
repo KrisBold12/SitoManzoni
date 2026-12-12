@@ -1,6 +1,5 @@
 import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, inject } from '@angular/core';
 import { Stripe, StripeElements, loadStripe } from '@stripe/stripe-js';
-import { environment } from '../../environments/environment';
 import { BookingService, Stay, errorMessage } from '../services/booking.service';
 import { formatEuros } from '../services/dates';
 
@@ -29,6 +28,7 @@ export class PaymentComponent implements AfterViewInit, OnDestroy {
   private destroyed = false;
 
   amountLabel = '';
+  testMode = false;
   ready = false;
   paying = false;
   error = '';
@@ -37,11 +37,11 @@ export class PaymentComponent implements AfterViewInit, OnDestroy {
 
   async ngAfterViewInit(): Promise<void> {
     try {
-      const [stripe, start] = await Promise.all([
-        loadStripe(environment.stripePublishableKey),
-        this.booking.startPayment(this.stay),
-      ]);
+      // The server picks the key, so dev uses Stripe test mode and master live mode.
+      const start = await this.booking.startPayment(this.stay);
+      const stripe = await loadStripe(start.publishableKey);
       if (this.destroyed) return;
+      this.testMode = start.testMode;
       if (!stripe) throw new Error('Stripe did not load');
 
       this.stripe = stripe;

@@ -1,3 +1,4 @@
+import { config } from '../_lib/config.mjs';
 import { HttpError, route } from '../_lib/http.mjs';
 import { checkStay } from '../_lib/availability.mjs';
 import { describeStripeError, stripeClient } from '../_lib/stripe.mjs';
@@ -24,5 +25,11 @@ export default route('POST', async (req, res) => {
     console.error('Stripe error:', error);
     throw new HttpError(502, 'PAYMENT_START_FAILED', describeStripeError(error));
   }
-  res.status(200).json({ ...stay, paymentIntentId: intent.id, clientSecret: intent.client_secret });
+  res.status(200).json({
+    ...stay,
+    paymentIntentId: intent.id,
+    clientSecret: intent.client_secret,
+    publishableKey: config.stripePublishableKey,
+    testMode: !intent.livemode,
+  });
 });

@@ -2,11 +2,10 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { Redis } from '@upstash/redis';
+import { bookingsKey as KEY } from './config.mjs';
 
 // Direct bookings, keyed by Stripe payment id. Redis (Upstash, connected from
 // Vercel's Storage tab) in production; a JSON file for local development.
-
-const KEY = 'bookings';
 
 function redisClient() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;

@@ -24,6 +24,7 @@ export default route('POST', async (req, res) => {
     nights: Number(nights),
     guests: Number(guests),
     amount: intent.amount,
+    testMode: !intent.livemode,
   };
 
   // Confirming twice (a retry, a double click) returns the same booking.

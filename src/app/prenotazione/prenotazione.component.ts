@@ -130,7 +130,7 @@ export class PrenotazioneComponent implements OnInit {
   /** Best effort: the booking is already stored on the server either way. */
   private notifyHost(paymentId: string, name: string, guest: GuestDetails): void {
     const lines = [
-      'New direct booking',
+      this.booking?.testMode ? 'TEST BOOKING (Stripe test mode, no money taken)' : 'New direct booking',
       '',
       `Guest: ${name} <${guest.email}>`,
       `Guests: ${this.guests}`,

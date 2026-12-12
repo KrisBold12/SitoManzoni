@@ -13,7 +13,11 @@
     @switch (step) {
       @case ('dates') {
         @if (availability) {
-          @if (!availability.complete) {
+          @if (!availability.paymentsEnabled) {
+            <p class="notice">
+              Online booking opens soon. Until then, write to us below to book.
+            </p>
+          } @else if (!availability.complete) {
             <p class="notice">
               Some bookings could not be loaded, so you can browse the calendar but not pay right now.
               Try again later, or write to us below.
@@ -117,7 +121,7 @@
     </div>
 
     @if (step === 'dates') {
-      <button type="button" class="btn btn-primary next" [disabled]="!datesChosen || !availability?.complete" (click)="go('details')">
+      <button type="button" class="btn btn-primary next" [disabled]="!datesChosen || !availability?.complete || !availability?.paymentsEnabled" (click)="go('details')">
         Continue
       </button>
       @if (!datesChosen) {
