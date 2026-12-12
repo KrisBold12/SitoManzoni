@@ -1,131 +1,128 @@
-<div class="container">
-  <!-- Step 1: Calendario + ospiti -->
-  <div *ngIf="currentStep === 'calendar'" @fade>
-    <div class="d-flex">
-      <!-- Colonna sinistra -->
-      <div class="left-column">
-        <app-calendario (dateSelectionValid)="onDateSelection($event)"></app-calendario>
-      </div>
+<div class="booking">
+  <div class="panel">
+    @if (step !== 'done') {
+      <ol class="steps">
+        @for (s of steps; track s.id; let i = $index) {
+          <li [class.current]="s.id === step" [class.past]="i < stepIndex" [attr.aria-current]="s.id === step ? 'step' : null">
+            <span class="num">{{ i + 1 }}</span>{{ s.label }}
+          </li>
+        }
+      </ol>
+    }
 
-      <!-- Colonna destra -->
-      <div class="right-column">
-        <div class="guest-selector">
-          <label class="form-label mb-0 me-3">Number of guests</label>
-
-          <div class="btn-group" role="group" aria-label="Number of guests">
-            <button
-              type="button"
-              class="btn"
-              [ngClass]="{'btn-primary': numberOfGuests === 1, 'btn-outline-primary': numberOfGuests !== 1}"
-              (click)="numberOfGuests = 1"
-            >1</button>
-
-            <button
-              type="button"
-              class="btn"
-              [ngClass]="{'btn-primary': numberOfGuests === 2, 'btn-outline-primary': numberOfGuests !== 2}"
-              (click)="numberOfGuests = 2"
-            >2</button>
-
-            <button
-              type="button"
-              class="btn"
-              [ngClass]="{'btn-primary': numberOfGuests === 3, 'btn-outline-primary': numberOfGuests !== 3}"
-              (click)="numberOfGuests = 3"
-            >3</button>
-
-            <button
-              type="button"
-              class="btn"
-              [ngClass]="{'btn-primary': numberOfGuests === 4, 'btn-outline-primary': numberOfGuests !== 4}"
-              (click)="numberOfGuests = 4"
-            >4</button>
+    @switch (step) {
+      @case ('dates') {
+        @if (availability) {
+          @if (!availability.complete) {
+            <p class="notice">
+              Some bookings could not be loaded, so you can browse the calendar but not pay right now.
+              Try again later, or write to us below.
+            </p>
+          }
+          <app-calendario
+            [occupied]="occupied"
+            [today]="availability.today"
+            [maxNights]="availability.maxNights"
+            [checkIn]="checkIn"
+            [checkOut]="checkOut"
+            (rangeChange)="onRange($event)" />
+        } @else if (loadError) {
+          <div class="notice" role="alert">
+            {{ loadError }}
+            <button type="button" class="btn btn-quiet retry" (click)="loadAvailability()">Try again</button>
           </div>
+        } @else {
+          <p class="placeholder">Loading availability…</p>
+        }
+      }
+
+      @case ('details') {
+        <h3 class="panel-title">Who's coming?</h3>
+        <app-user-info [initial]="guest" (submitted)="onDetails($event)" (back)="go('dates')" />
+      }
+
+      @case ('payment') {
+        <h3 class="panel-title">Payment</h3>
+        @defer (on immediate) {
+          <app-payment
+            [stay]="{ checkIn: checkIn!, checkOut: checkOut!, guests: guests }"
+            [email]="guest?.email ?? ''"
+            (total)="serverTotal = $event"
+            (paid)="onPaid($event)" />
+        } @placeholder {
+          <p class="placeholder">Loading the secure payment form…</p>
+        }
+        <button type="button" class="btn btn-quiet back" (click)="go('details')">Back to your details</button>
+      }
+
+      @case ('done') {
+        <div class="done" role="status">
+          @if (confirming) {
+            <h3 class="panel-title">Confirming your booking…</h3>
+            <p>Your payment went through. We're recording your stay now.</p>
+          } @else if (confirmError) {
+            <h3 class="panel-title">Payment received</h3>
+            <p class="notice">{{ confirmError }}</p>
+          } @else if (booking) {
+            <h3 class="panel-title">You're booked, {{ guest?.firstName }}.</h3>
+            <p>
+              We'll see you on {{ formatDate(booking.checkIn) }}. We've received your booking and will
+              email {{ guest?.email }} with arrival details.
+            </p>
+            <p class="ref">Booking reference: <strong>{{ booking.bookingId }}</strong></p>
+          }
+          @if (!confirming) {
+            <button type="button" class="btn btn-quiet" (click)="startOver()">Make another booking</button>
+          }
         </div>
-
-        <div class="button-container">
-          <button
-            class="btn btn-primary px-5 py-3 rounded-pill shadow-lg"
-            [disabled]="!datesSelected"
-            (click)="userInfo()"
-          >
-            <i class="bi bi-arrow-right-circle me-2"></i>Proceed
-          </button>
-        </div>
-      </div>
-    </div>
+      }
+    }
   </div>
 
-  <!-- Step 2: User Info -->
-  <div class="user-info-container" *ngIf="currentStep === 'userinfo'" @fade>
-    <div class="mb-4 text-end">
-      <button
-        class="btn btn-outline-secondary px-5 py-3 rounded-pill shadow-sm"
-        (click)="calendar()"
-      >
-        <i class="bi bi-arrow-left-circle me-2"></i>Go back
+  <aside class="summary" aria-label="Your stay">
+    <h3>Your stay</h3>
+    <dl>
+      <div>
+        <dt>Check-in</dt>
+        <dd>{{ checkIn ? formatDate(checkIn) : 'Choose a date' }}</dd>
+      </div>
+      <div>
+        <dt>Check-out</dt>
+        <dd>{{ checkOut ? formatDate(checkOut) : (checkIn ? 'Choose a date' : '–') }}</dd>
+      </div>
+      <div>
+        <dt>Guests</dt>
+        <dd>
+          @if (step === 'dates') {
+            <span class="stepper">
+              <button type="button" (click)="changeGuests(-1)" [disabled]="guests <= 1" aria-label="One guest fewer">−</button>
+              <output aria-live="polite">{{ guests }}</output>
+              <button type="button" (click)="changeGuests(1)" [disabled]="guests >= (availability?.maxGuests ?? 4)" aria-label="One guest more">+</button>
+            </span>
+          } @else {
+            {{ guests }}
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <div class="total">
+      @if (nights) {
+        <span>{{ nights }} night{{ nights === 1 ? '' : 's' }} × {{ pricePerNightLabel }}</span>
+        <strong>{{ totalLabel }}</strong>
+      } @else if (pricePerNightLabel) {
+        <span>From</span>
+        <strong>{{ pricePerNightLabel }} <small>/ night</small></strong>
+      }
+    </div>
+
+    @if (step === 'dates') {
+      <button type="button" class="btn btn-primary next" [disabled]="!datesChosen || !availability?.complete" (click)="go('details')">
+        Continue
       </button>
-    </div>
-
-    <app-user-info (formSubmitted)="onUserFormSubmitted($event)"></app-user-info>
-  </div>
-
-  <!-- Step 3: Summary -->
-    <div *ngIf="currentStep === 'summary'" @fade>
-
-      <!-- Go Back Button -->
-      <div class="mb-4 text-end">
-        <button
-          class="btn btn-outline-secondary px-5 py-3 rounded-pill shadow-sm"
-          (click)="userInfo()"
-        >
-          <i class="bi bi-arrow-left-circle me-2"></i>Go back
-        </button>
-      </div>
-
-      <!-- Booking Summary -->
-      <div class="final-info-container bg-light p-4 rounded-4 shadow mb-4">
-        <h4 class="mb-3">Booking Summary</h4>
-        <ul class="list-group">
-          <li class="list-group-item"><strong>Check-in:</strong> {{ checkInDate }}</li>
-          <li class="list-group-item"><strong>Check-out:</strong> {{ checkOutDate }}</li>
-          <li class="list-group-item"><strong>Guests:</strong> {{ numberOfGuests }}</li>
-          <li class="list-group-item"><strong>Total Price:</strong> €{{ amountToPay / 100 }}</li>
-        </ul>
-      </div>
-
-      <button (click)="payment()" class="custom-pay-button">
-        <span class="icon">💳</span> Proceed to Payment
-      </button>
-
-      <!-- Payment Component -->
-    </div>
-
-  <!-- Step 4: payment or result message -->
-  <div *ngIf="currentStep === 'payment'" @fade>
-    <div *ngIf="!paymentDone">
-      <!-- Go Back Button -->
-      <div class="mb-4 text-end">
-        <button
-          class="btn btn-outline-secondary px-5 py-3 rounded-pill shadow-sm"
-          (click)="summary()"
-        >
-          <i class="bi bi-arrow-left-circle me-2"></i>Go back
-        </button>
-      </div>
-      <!-- Payment Component with output event -->
-      <app-payment 
-        [amount]="amountToPay" 
-        (paymentResult)="onPaymentResult($event)">
-      </app-payment>
-    </div>
-
-    <div *ngIf="paymentDone && paymentSuccess" class="alert alert-success text-center py-4 my-5 rounded" role="alert">
-      Thank you for your booking!
-    </div>
-
-    <div *ngIf="paymentDone && !paymentSuccess" class="alert alert-danger text-center py-4 my-5 rounded" role="alert">
-      Payment failed, please try again.
-    </div>
-  </div>
+      @if (!datesChosen) {
+        <p class="hint">Select your check-in and check-out days on the calendar.</p>
+      }
+    }
+  </aside>
 </div>

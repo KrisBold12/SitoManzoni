@@ -1,231 +1,152 @@
-import { Component, OnInit, inject } from '@angular/core';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
-import { Calendar, CalendarOptions } from '@fullcalendar/core';
-import dayGridPlugin from '@fullcalendar/daygrid';
-import { FullCalendarModule } from '@fullcalendar/angular';
-import { CommonModule } from '@angular/common';
-import interactionPlugin, { DateClickArg } from '@fullcalendar/interaction';
-import { Output, EventEmitter } from '@angular/core';
-import { cl } from '@fullcalendar/core/internal-common';
+import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
+import { addDays, formatDate, toIso } from '../services/dates';
 
-
-interface CalendarEvent {
-  start: string;
-  end: string;
-  summary: string;
+export interface DateRange {
+  checkIn: string | null;
+  checkOut: string | null;
 }
 
+interface Day {
+  iso: string;
+  label: number;
+  /** Can this day be clicked right now (as check-in or as check-out)? */
+  selectable: boolean;
+  /** Someone is already sleeping here that night. */
+  taken: boolean;
+  past: boolean;
+  start: boolean;
+  end: boolean;
+  inRange: boolean;
+  ariaLabel: string;
+}
+
+interface Month {
+  title: string;
+  /** Empty cells before day 1, so the grid starts on Monday. */
+  offset: number[];
+  days: Day[];
+}
+
+const monthTitle = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+
+/**
+ * A two-click range picker. First click picks the check-in night, second the
+ * check-out day. Check-out may fall on a night someone else arrives, since
+ * they only arrive once we leave.
+ */
 @Component({
   selector: 'app-calendario',
   standalone: true,
   templateUrl: './calendar.component.html',
   styleUrls: ['./calendar.component.css'],
-  imports: [CommonModule, HttpClientModule, FullCalendarModule],
 })
-export class CalendarComponent implements OnInit {
-  private http = inject(HttpClient);
+export class CalendarComponent implements OnChanges {
+  @Input({ required: true }) occupied: ReadonlySet<string> = new Set();
+  @Input({ required: true }) today!: string;
+  @Input() maxNights = 60;
+  @Input() checkIn: string | null = null;
+  @Input() checkOut: string | null = null;
+  @Output() rangeChange = new EventEmitter<DateRange>();
 
-  checkInDate: string | null = null;
-  checkOutDate: string | null = null;
-  maxCheckoutDate: string | null = null;
-  bookingEvents: any[] = []; // eventi dal backend
+  /** First day of the left-hand month. */
+  viewYear = 0;
+  viewMonth = 0;
+  hover: string | null = null;
+  months: Month[] = [];
 
-  occupiedDates: Set<string> = new Set();
-  calendarVisible = true;
+  readonly weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 
-  @Output() dateSelectionValid = new EventEmitter<{ valid: boolean, checkInDate: string | null, checkOutDate: string | null }>();
-
-
-  calendarOptions: CalendarOptions = {
-  plugins: [dayGridPlugin, interactionPlugin],
-  initialView: 'dayGridMonth',
-  events: [],
-  height: 'auto',
-  dateClick: this.handleDateClick.bind(this),
-  dayCellDidMount: (arg) => {
-    const dateStr = arg.date.toLocaleDateString('sv-SE'); // ✅ NO timezone shift
-    const todayStr = new Date().toLocaleDateString('sv-SE');
-    const isPast = dateStr <= todayStr;
-    const isOccupied = this.occupiedDates.has(dateStr);
-
-    //const isAfterMaxCheckout = this.checkInDate && this.maxCheckoutDate && dateStr > this.maxCheckoutDate;
-
-    if (isPast || isOccupied){ //|| isAfterMaxCheckout) {
-      arg.el.style.backgroundColor = '#e0e0e0';
-      arg.el.style.pointerEvents = 'none';
-      arg.el.style.opacity = '0.6';
-      arg.el.style.cursor = 'not-allowed';
+  ngOnChanges(): void {
+    if (!this.viewYear) {
+      const anchor = this.checkIn ?? this.today;
+      this.viewYear = Number(anchor.slice(0, 4));
+      this.viewMonth = Number(anchor.slice(5, 7)) - 1;
     }
-  },
-  eventClick: this.handleEventClick.bind(this)
-};
-
-
-  ngOnInit() {
-    const icalUrl = encodeURIComponent('https://ical.booking.com/v1/export?t=REMOVED');
-    const backendUrl = `http://localhost:3000/api/calendar?url=${icalUrl}`;
-
-    this.http.get<CalendarEvent[]>(backendUrl).subscribe({
-      next: (res) => {
-        this.bookingEvents = res.map(event => ({
-          title: event.summary,
-          start: event.start,
-          end: event.end,
-        }));
-
-        this.occupiedDates = new Set();
-
-        res.forEach(event => {
-          const startDate = new Date(event.start);
-          const endDate = new Date(event.end);
-
-          // Intervallo [start, end)
-          for (let d = new Date(startDate); d < endDate; d.setDate(d.getDate() + 1)) {
-            const dateStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-            this.occupiedDates.add(dateStr);
-          }
-        });
-
-        this.updateCalendarEvents();
-      },
-      error: (err) => console.error('Errore nel caricamento:', err)
-    });
+    this.build();
   }
 
-  handleEventClick(arg: any): void {
-    const clickedDateStr = arg.event.startStr;
+  get canGoBack(): boolean {
+    return toIso(this.viewYear, this.viewMonth, 1) > this.today.slice(0, 8) + '01';
+  }
 
-    // Simula il click su una data già selezionata
-    if (clickedDateStr === this.checkInDate || clickedDateStr === this.checkOutDate) {
-      this.checkInDate = null;
-      this.checkOutDate = null;
-      this.updateCalendarEvents();
+  shift(months: number): void {
+    const d = new Date(Date.UTC(this.viewYear, this.viewMonth + months, 1));
+    this.viewYear = d.getUTCFullYear();
+    this.viewMonth = d.getUTCMonth();
+    this.build();
+  }
+
+  private isFreeNight(iso: string): boolean {
+    return iso > this.today && !this.occupied.has(iso);
+  }
+
+  /** The latest check-out possible from the current check-in. */
+  private get lastCheckOut(): string | null {
+    if (!this.checkIn || this.checkOut) return null;
+    let d = addDays(this.checkIn, 1);
+    for (let n = 1; n < this.maxNights && !this.occupied.has(d); n++) d = addDays(d, 1);
+    return d;
+  }
+
+  pick(day: Day): void {
+    if (!day.selectable) return;
+    const last = this.lastCheckOut;
+    if (this.checkIn && !this.checkOut && last && day.iso > this.checkIn && day.iso <= last) {
+      this.checkOut = day.iso;
+    } else if (day.iso === this.checkIn && !this.checkOut) {
+      this.checkIn = null;
+    } else {
+      this.checkIn = day.iso;
+      this.checkOut = null;
+    }
+    this.hover = null;
+    this.build();
+    this.rangeChange.emit({ checkIn: this.checkIn, checkOut: this.checkOut });
+  }
+
+  clear(): void {
+    this.checkIn = this.checkOut = this.hover = null;
+    this.build();
+    this.rangeChange.emit({ checkIn: null, checkOut: null });
+  }
+
+  preview(day: Day | null): void {
+    const next = day && this.checkIn && !this.checkOut && day.selectable && day.iso > this.checkIn ? day.iso : null;
+    if (next !== this.hover) {
+      this.hover = next;
+      this.build();
     }
   }
 
-
-  handleDateClick(arg: DateClickArg) {
-    const clickedDate = arg.dateStr;
-    const todayStr = new Date().toLocaleDateString('sv-SE');
-
-    // Blocca selezione su date passate o occupate
-    if (clickedDate <= todayStr || this.occupiedDates.has(clickedDate)) {
-      return;
-    }
-
-    // Se clic su check-in o check-out già selezionati: reset
-    if (clickedDate === this.checkInDate || clickedDate === this.checkOutDate) {
-      this.checkInDate = null;
-      this.checkOutDate = null;
-      this.maxCheckoutDate = null;
-      this.updateCalendarEvents();
-      return;
-    }
-
-    // Se non c’è ancora il check-in: imposta check-in e calcola max checkout
-    if (!this.checkInDate) {
-      this.checkInDate = clickedDate;
-      this.checkOutDate = null;
-
-      const checkIn = new Date(clickedDate);
-      let limit: Date | null = null;
-
-      for (let i = 0; i < 365; i++) {
-        const d = new Date(checkIn);
-        d.setDate(d.getDate() + i + 1); // Giorno successivo
-
-        const dStr = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        if (this.occupiedDates.has(dStr)) {
-          limit = new Date(d);
-          limit.setDate(limit.getDate() - 1); // Giorno prima dell'evento
-          break;
-        }
+  private build(): void {
+    const last = this.lastCheckOut;
+    const rangeEnd = this.checkOut ?? this.hover;
+    this.months = [0, 1].map(i => {
+      const first = new Date(Date.UTC(this.viewYear, this.viewMonth + i, 1));
+      const y = first.getUTCFullYear();
+      const m = first.getUTCMonth();
+      const length = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+      const days: Day[] = [];
+      for (let d = 1; d <= length; d++) {
+        const iso = toIso(y, m, d);
+        const past = iso <= this.today;
+        const taken = this.occupied.has(iso);
+        const asCheckOut = !!last && iso > this.checkIn! && iso <= last;
+        const selectable = this.isFreeNight(iso) || asCheckOut;
+        const start = iso === this.checkIn;
+        const end = iso === this.checkOut || (!this.checkOut && iso === this.hover);
+        const inRange = !!this.checkIn && !!rangeEnd && iso > this.checkIn && iso < rangeEnd;
+        let ariaLabel = formatDate(iso);
+        if (start) ariaLabel += ', check-in';
+        else if (iso === this.checkOut) ariaLabel += ', check-out';
+        else if (taken && !asCheckOut) ariaLabel += ', booked';
+        days.push({ iso, label: d, selectable, taken, past, start, end, inRange, ariaLabel });
       }
-
-      if (limit) {
-        this.maxCheckoutDate = `${limit.getFullYear()}-${String(limit.getMonth() + 1).padStart(2, '0')}-${String(limit.getDate()).padStart(2, '0')}`;
-      } else {
-        this.maxCheckoutDate = null;
-      }
-
-      
-      this.updateCalendarEvents();
-      return;
-    }
-
-    // Se c’è già il check-in e si sta selezionando il check-out
-    if (this.checkInDate && !this.checkOutDate) {
-      // Blocca se va oltre il max checkout
-      if (this.maxCheckoutDate && clickedDate > this.maxCheckoutDate) {
-        return;
-      }
-
-      // Bloca se il check-out è prima del check-in
-      if (clickedDate < this.checkInDate) {
-        this.checkInDate = clickedDate;
-        return;
-      }
-
-      const checkIn = new Date(this.checkInDate);
-      const checkOut = new Date(clickedDate);
-
-      // Controllo che non ci siano eventi in mezzo
-      const intermediateDate = new Date(checkIn);
-      intermediateDate.setDate(intermediateDate.getDate() + 1);
-      while (intermediateDate < checkOut) {
-        const intermediateStr = `${intermediateDate.getFullYear()}-${String(intermediateDate.getMonth() + 1).padStart(2, '0')}-${String(intermediateDate.getDate()).padStart(2, '0')}`;
-        if (this.occupiedDates.has(intermediateStr)) {
-          this.checkInDate = null;
-          this.checkOutDate = null;
-          this.maxCheckoutDate = null;
-          this.updateCalendarEvents();
-          return;
-        }
-        intermediateDate.setDate(intermediateDate.getDate() + 1);
-      }
-
-      this.checkOutDate = clickedDate;
-      this.updateCalendarEvents();
-      return;
-    }
-
-    // Altrimenti, reset e imposta nuovo check-in
-    this.checkInDate = clickedDate;
-    this.checkOutDate = null;
-    this.maxCheckoutDate = null;
-    this.updateCalendarEvents();
-  }
-
-
-
-  updateCalendarEvents(): void {
-    const customEvents = [];
-
-    if (this.checkInDate) {
-      customEvents.push({
-        title: 'Check-in',
-        start: this.checkInDate,
-        allDay: true,
-        color: '#4caf50'
-      });
-    }
-
-    if (this.checkOutDate) {
-      customEvents.push({
-        title: 'Check-out',
-        start: this.checkOutDate,
-        allDay: true,
-        color: '#f44336'
-      });
-    } 
-
-    this.calendarOptions.events = [...this.bookingEvents, ...customEvents];
-
-    // 🔔 Emissione evento
-    this.dateSelectionValid.emit({
-      valid: !!(this.checkInDate && this.checkOutDate),
-      checkInDate: this.checkInDate,
-      checkOutDate: this.checkOutDate
+      return {
+        title: monthTitle.format(first),
+        offset: Array.from({ length: (first.getUTCDay() + 6) % 7 }),
+        days,
+      };
     });
   }
 }

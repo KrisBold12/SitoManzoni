@@ -1,17 +1,20 @@
-<nav class="navbar navbar-expand-md navbar-light custom-navbar fixed-top">
-  <a class="navbar-brand custom-nav-link" (click)="scrollTo('home')">Home</a>
-  <!-- Pulsante "Hamburger" per i dispositivi mobili -->
-  <button class="navbar-toggler ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-    <span class="navbar-toggler-icon"></span>
+<header class="bar" [class.open]="menuOpen">
+  <a class="brand" href="#top" (click)="closeMenu()">The Window on the Dome</a>
+
+  <button
+    class="toggle"
+    type="button"
+    aria-controls="site-menu"
+    [attr.aria-expanded]="menuOpen"
+    (click)="toggleMenu()">
+    <span class="visually-hidden">Menu</span>
+    <span class="bars" aria-hidden="true"></span>
   </button>
 
-  <div class="collapse navbar-collapse" id="navbarNav">
-    <div class="navbar-nav">
-      <a class="nav-item nav-link custom-nav-link" (click)="scrollTo('info')">The apartment</a>
-      <a class="nav-item nav-link custom-nav-link" (click)="scrollTo('location-button')">Location</a>
-      <a class="nav-item nav-link custom-nav-link" (click)="scrollTo('gallery-button')">Gallery</a>
-      <a class="nav-item nav-link custom-nav-link" (click)="scrollTo('prenotation-button')">Book us</a>
-      <a class="nav-item nav-link custom-nav-link" (click)="scrollTo('contact-button')">Contact us</a>
-    </div>
-  </div>
-</nav>
+  <nav id="site-menu" class="menu" aria-label="Sections">
+    @for (link of links; track link.id) {
+      <a [href]="'#' + link.id" (click)="closeMenu()">{{ link.label }}</a>
+    }
+    <a class="btn btn-primary book" href="#book" (click)="closeMenu()">Book your stay</a>
+  </nav>
+</header>

@@ -1,66 +1,46 @@
-import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
-import { Component } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { EmailService } from '../services/email.service';
 
 @Component({
   selector: 'app-contact-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './contact-form.component.html',
-  styleUrls: ['./contact-form.component.css']
+  styleUrls: ['./contact-form.component.css'],
 })
 export class ContactFormComponent {
-  contactForm: FormGroup;
-  toastMessage: string | null = null;
-  toastType: 'success' | 'error' | null = null;
-  messageSent = false;
-  messageout = "";
-  success = "Your message has been sent successfully. We will contact you as soon as possible.";
-  failure = "There was a problem with your message, please try again."
-  messageType: 'success' | 'error' | null = null;
+  private readonly fb = inject(FormBuilder);
+  private readonly emailService = inject(EmailService);
 
+  readonly form = this.fb.nonNullable.group({
+    name: ['', [Validators.required, Validators.maxLength(100)]],
+    email: ['', [Validators.required, Validators.email]],
+    message: ['', [Validators.required, Validators.maxLength(4000)]],
+  });
 
-  constructor(private fb: FormBuilder, private emailService: EmailService) {
-    this.contactForm = this.fb.group({
-      name: ['', [Validators.required]],
-      email: ['', [Validators.required, Validators.email]],
-      message: ['', [Validators.required]]
-    });
+  status: 'idle' | 'sending' | 'sent' | 'failed' = 'idle';
+
+  showError(name: 'name' | 'email' | 'message'): boolean {
+    const control = this.form.controls[name];
+    return control.invalid && control.touched;
   }
 
-onSubmit() {
-  if (this.contactForm.valid) {
-    this.emailService.sendEmail(
-      this.contactForm.value.name,
-      this.contactForm.value.email,
-      this.contactForm.value.message
-    ).then(response => {
-      //throw new Error('Errore simulato'); //debug error
-      this.messageout = this.success;
-      this.messageType = 'success';
-      this.messageSent = true;
-      this.resetMessageAfterDelay();
-    }).catch(error => {
-      this.messageout = this.failure;
-      this.messageType = 'error';
-      this.messageSent = true;
-      this.resetMessageAfterDelay();
-    });
+  async submit(): Promise<void> {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    if (this.status === 'sending') return;
+    this.status = 'sending';
+    const { name, email, message } = this.form.getRawValue();
+    try {
+      await this.emailService.sendEmail(name.trim(), email.trim(), message.trim());
+      this.status = 'sent';
+      this.form.reset();
+    } catch (error) {
+      console.error('Contact email failed:', error);
+      this.status = 'failed';
+    }
   }
-}
-
-
-  onBlur(controlName: string) {
-    this.contactForm.get(controlName)?.markAsTouched();
-  }
-
-  private resetMessageAfterDelay() {
-  setTimeout(() => {
-    this.messageSent = false;
-    this.messageout = "";
-    this.messageType = null;
-  }, 5000);
-}
 }

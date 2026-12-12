@@ -1,4 +1,53 @@
-<full-calendar
-  *ngIf="calendarVisible"
-  [options]="calendarOptions">
-</full-calendar>
+<div class="calendar" (mouseleave)="preview(null)">
+  <div class="nav">
+    <button type="button" class="nav-btn" (click)="shift(-1)" [disabled]="!canGoBack" aria-label="Previous month">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <button type="button" class="nav-btn" (click)="shift(1)" aria-label="Next month">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </div>
+
+  <div class="months">
+    @for (month of months; track month.title) {
+      <div class="month">
+        <h3 class="month-title">{{ month.title }}</h3>
+        <div class="grid" role="grid" [attr.aria-label]="month.title">
+          @for (w of weekdays; track w) {
+            <span class="weekday" aria-hidden="true">{{ w }}</span>
+          }
+          @for (blank of month.offset; track $index) {
+            <span></span>
+          }
+          @for (day of month.days; track day.iso) {
+            <button
+              type="button"
+              class="day"
+              [class.taken]="day.taken && !day.selectable"
+              [class.past]="day.past"
+              [class.start]="day.start"
+              [class.end]="day.end"
+              [class.in-range]="day.inRange"
+              [disabled]="!day.selectable"
+              [attr.aria-label]="day.ariaLabel"
+              [attr.aria-pressed]="day.start || day.end"
+              (click)="pick(day)"
+              (mouseenter)="preview(day)"
+              (focus)="preview(day)">
+              {{ day.label }}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="legend">
+    <span><i class="swatch free"></i>Available</span>
+    <span><i class="swatch taken"></i>Booked</span>
+    <span><i class="swatch chosen"></i>Your stay</span>
+    @if (checkIn) {
+      <button type="button" class="clear" (click)="clear()">Clear dates</button>
+    }
+  </div>
+</div>

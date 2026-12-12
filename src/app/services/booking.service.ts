@@ -1,0 +1,66 @@
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
+import { environment } from '../../environments/environment';
+
+export interface Availability {
+  /** Nights already taken, as YYYY-MM-DD. A night is the date you sleep there. */
+  occupied: string[];
+  /** False when Booking.com could not be read: dates shown may be incomplete. */
+  complete: boolean;
+  pricePerNight: number;
+  maxGuests: number;
+  maxNights: number;
+  today: string;
+}
+
+export interface Stay {
+  checkIn: string;
+  checkOut: string;
+  guests: number;
+}
+
+export interface PaymentStart extends Stay {
+  nights: number;
+  amount: number;
+  paymentIntentId: string;
+  clientSecret: string;
+}
+
+export interface Booking {
+  bookingId: string;
+  checkIn: string;
+  checkOut: string;
+  nights: number;
+  guests: number;
+  amount: number;
+}
+
+/** Reads the server's { message } so the guest sees why, not a status code. */
+export function errorMessage(error: unknown, fallback: string): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) return 'Could not reach the booking service. Check your connection and try again.';
+    if (typeof error.error?.message === 'string') return error.error.message;
+  }
+  return fallback;
+}
+
+@Injectable({ providedIn: 'root' })
+export class BookingService {
+  private readonly http = inject(HttpClient);
+  private readonly api = `${environment.apiBaseUrl}/api`;
+
+  availability(): Promise<Availability> {
+    return firstValueFrom(this.http.get<Availability>(`${this.api}/availability`));
+  }
+
+  startPayment(stay: Stay): Promise<PaymentStart> {
+    return firstValueFrom(this.http.post<PaymentStart>(`${this.api}/bookings/payment-intent`, stay));
+  }
+
+  confirm(paymentIntentId: string, guestName: string, guestEmail: string): Promise<Booking> {
+    return firstValueFrom(
+      this.http.post<Booking>(`${this.api}/bookings/confirm`, { paymentIntentId, guestName, guestEmail }),
+    );
+  }
+}

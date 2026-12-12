@@ -1,98 +1,203 @@
-.right-column {
+.booking {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.panel,
+.summary {
+  background: #fff;
+  border-radius: var(--radius);
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+
+.panel {
+  min-height: 26rem;
+}
+
+.steps {
   display: flex;
-  flex-direction: column;
-  font-family: "Raleway", sans-serif;
-  gap: 2rem;                /* spazio tra gli elementi interni */
-  padding: 2rem;            /* padding interno per distanziare dal bordo */
-  justify-content: center;  /* centra verticalmente i figli */
-  height: 100%;             /* prendi tutta l’altezza disponibile */
-  box-sizing: border-box;   /* evita che padding aumenti larghezza/altezza */
-  width: 20%;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 0 0 2rem;
+  padding: 0 0 1.25rem;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
 }
 
-.left-column {
-  height: 100%;             /* prendi tutta l’altezza disponibile */
-  width: 80%;
-}
-
-/* Assicuriamoci che il contenitore genitore abbia un'altezza fissa o minima */
-.d-flex {
-  align-items: stretch;     /* così le due colonne fanno tutta l’altezza */
-}
-
-.guest-selector {
+.steps li {
   display: flex;
-  flex-direction: column;   /* impila gli elementi verticalmente */
-  gap: 0.5rem;              /* spazio tra label e bottoni */
+  align-items: center;
+  gap: 0.5rem;
 }
 
-.btn-group .btn {
-  cursor: pointer;
-  min-width: 40px;
-  user-select: none;
+.num {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
 }
 
-.button-container {
-  display: flex;
-  justify-content: center;
-}
-
-.user-info-container {
-  margin-top: 0;
-}
-
-.custom-pay-button {
-  background: linear-gradient(135deg, #4f46e5, #3b82f6); /* Indigo → Light Blue */
-  color: white;
+.steps .current {
+  color: var(--ink);
   font-weight: 600;
-  font-size: 18px; /* più grande */
-  padding: 16px 36px; /* più spazio */
-  border: none;
-  border-radius: 16px; /* bordi arrotondati */
-  cursor: pointer;
+}
+
+.steps .current .num {
+  background: var(--verdigris);
+  border-color: var(--verdigris);
+  color: #fff;
+}
+
+.steps .past .num {
+  border-color: var(--verdigris);
+  color: var(--verdigris);
+}
+
+.panel-title {
+  font-size: var(--step-2);
+  margin-bottom: 1.5rem;
+}
+
+.placeholder {
+  color: var(--ink-soft);
+}
+
+.notice {
+  margin-bottom: 1.5rem;
+  max-width: none;
+}
+
+.retry {
+  display: flex;
+  margin-top: 0.75rem;
+  background: #fff;
+}
+
+.back {
+  margin-top: 1.5rem;
+}
+
+.done p {
+  max-width: 32rem;
+}
+
+.ref {
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  word-break: break-all;
+}
+
+/* ----------------------------------------------------------------- Summary */
+
+.summary {
+  position: sticky;
+  top: 5.5rem;
+}
+
+.summary h3 {
+  margin-bottom: 1rem;
+}
+
+.summary dl {
+  margin: 0;
+}
+
+.summary dl div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.summary dt {
+  color: var(--ink-soft);
+  font-size: var(--step--1);
+}
+
+.summary dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+
+.stepper {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  font-family: inherit; /* usa il font globale */
+  gap: 0.75rem;
 }
 
-.custom-pay-button:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+.stepper button {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
 }
 
-.custom-pay-button:disabled {
-  background: #9ca3af;
-  cursor: not-allowed;
-  box-shadow: none;
+.stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
-.custom-pay-button .icon {
-  font-size: 22px;
+.stepper output {
+  min-width: 1ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
 
-@media (max-width: 1000px) {
-  .d-flex {
-    flex-direction: column;
-    align-items: center
+.total strong {
+  font-family: var(--serif);
+  font-size: var(--step-2);
+  font-weight: 500;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.total small {
+  font-family: var(--sans);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+.next {
+  width: 100%;
+}
+
+.hint {
+  margin: 0.75rem 0 0;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+}
+
+@media (max-width: 960px) {
+  .booking {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .left-column,
-  .right-column {
-    width: 100%;
-    height: auto; /* per adattarsi al contenuto */
-  }
-
-  .left-column {
-    max-height: 300px; /* o un valore che preferisci */
-    overflow-y: auto;  /* abilita lo scroll verticale se serve */
-  }
-
-  .right-column {
-    padding: 1rem 0;
-    width: 70%;
+  .summary {
+    position: static;
   }
 }

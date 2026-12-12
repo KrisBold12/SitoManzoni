@@ -1,89 +1,100 @@
-import { CommonModule } from '@angular/common';
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
-import { loadStripe, Stripe, StripeElements } from '@stripe/stripe-js';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild, inject } from '@angular/core';
+import { Stripe, StripeElements, loadStripe } from '@stripe/stripe-js';
+import { environment } from '../../environments/environment';
+import { BookingService, Stay, errorMessage } from '../services/booking.service';
+import { formatEuros } from '../services/dates';
 
+/**
+ * Starts a payment on the server (which sets the price), shows Stripe's card
+ * form and emits the payment id once the charge has gone through.
+ * Rendered in the browser only (inside @defer).
+ */
 @Component({
   selector: 'app-payment',
+  standalone: true,
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.css'],
-  standalone: true,
-  imports: [CommonModule],
 })
-export class PaymentComponent implements OnChanges {
-  @Input() amount!: number;
-  @Output() paymentResult = new EventEmitter<{ success: boolean }>();
+export class PaymentComponent implements AfterViewInit, OnDestroy {
+  @Input({ required: true }) stay!: Stay;
+  @Input() email = '';
+  @Output() paid = new EventEmitter<{ paymentIntentId: string }>();
+  @Output() total = new EventEmitter<number>();
 
-  stripe!: Stripe | null;
-  elements!: StripeElements;
-  clientSecret!: string;
-  errorMessage: string = '';
-  loading: boolean = false;
+  @ViewChild('element', { static: true }) elementHost!: ElementRef<HTMLElement>;
 
-  async ngOnChanges(changes: SimpleChanges) {
-    if (changes['amount'] && this.amount) {
-      // Carica Stripe solo se non è stato già caricato
-      if (!this.stripe) {
-        this.stripe = await loadStripe('pk_test_51RRE7rHDXzjX0xyO3Xf4Un1ETObgFUExDMjjDt8ccSdB0zz0mdLOVRzyxYpehs3DSJzVFedUbvZUy2u6lMHtbM9Q00R30PKFC1');
-      }
+  private readonly booking = inject(BookingService);
+  private stripe: Stripe | null = null;
+  private elements: StripeElements | null = null;
+  private destroyed = false;
 
-      // Ora puoi creare il PaymentIntent
-      await this.createPaymentIntent();
-    }
-  }
+  amountLabel = '';
+  ready = false;
+  paying = false;
+  error = '';
+  /** The payment could not even start: retrying the form won't help. */
+  fatal = false;
 
-  async createPaymentIntent() {
+  async ngAfterViewInit(): Promise<void> {
     try {
-      console.log('🧾 Sto per inviare al backend amount:', this.amount);
+      const [stripe, start] = await Promise.all([
+        loadStripe(environment.stripePublishableKey),
+        this.booking.startPayment(this.stay),
+      ]);
+      if (this.destroyed) return;
+      if (!stripe) throw new Error('Stripe did not load');
 
-      const res = await fetch('http://localhost:3000/api/create-payment-intent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ amount: this.amount }),
+      this.stripe = stripe;
+      this.amountLabel = formatEuros(start.amount);
+      this.total.emit(start.amount);
+      this.elements = stripe.elements({
+        clientSecret: start.clientSecret,
+        appearance: {
+          theme: 'stripe',
+          variables: {
+            colorPrimary: '#2f6e66',
+            colorText: '#1f2c33',
+            colorDanger: '#a3372b',
+            fontFamily: '"Instrument Sans", system-ui, sans-serif',
+            borderRadius: '6px',
+          },
+        },
+        fonts: [{ cssSrc: 'https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&display=swap' }],
       });
-
-      const data = await res.json();
-      console.log('📬 Risposta dal backend:', data);
-
-      if (!res.ok || !data.clientSecret) {
-        throw new Error(data.error || 'ClientSecret non ricevuta');
-      }
-
-      this.clientSecret = data.clientSecret;
-
-      if (this.stripe) {
-        this.elements = this.stripe.elements({ clientSecret: this.clientSecret });
-        const paymentElement = this.elements.create('payment');
-        paymentElement.mount('#payment-element');
-        console.log('✅ Payment Element montato');
-      }
-    } catch (err: any) {
-      console.error('❌ Errore nella creazione del pagamento:', err);
-      this.errorMessage = err.message || 'Errore nella creazione del pagamento';
+      const element = this.elements.create('payment', {
+        defaultValues: { billingDetails: { email: this.email } },
+      });
+      element.on('ready', () => (this.ready = true));
+      element.mount(this.elementHost.nativeElement);
+    } catch (error) {
+      this.fatal = true;
+      this.error = errorMessage(error, 'The payment form could not be loaded. Refresh the page and try again.');
     }
   }
 
-  async handlePayment() {
-    if (!this.stripe || !this.elements) return;
+  ngOnDestroy(): void {
+    this.destroyed = true;
+  }
 
-    this.loading = true;
+  async pay(): Promise<void> {
+    if (!this.stripe || !this.elements || this.paying) return;
+    this.paying = true;
+    this.error = '';
 
-    const { error } = await this.stripe.confirmPayment({
+    const { error, paymentIntent } = await this.stripe.confirmPayment({
       elements: this.elements,
-      confirmParams: {
-        return_url: window.location.href,
-      },
+      confirmParams: { return_url: window.location.href },
       redirect: 'if_required',
     });
 
-    this.loading = false;
-
+    this.paying = false;
     if (error) {
-      this.errorMessage = error.message || 'Errore nel pagamento';
-      this.paymentResult.emit({ success: false });
+      // Card problems come with a message meant for the cardholder.
+      this.error = error.message ?? 'The payment did not go through. Check your card details and try again.';
+    } else if (paymentIntent?.status === 'succeeded') {
+      this.paid.emit({ paymentIntentId: paymentIntent.id });
     } else {
-      this.errorMessage = '';
-      console.log('✅ Pagamento completato con successo');
-      this.paymentResult.emit({ success: true });
+      this.error = 'The payment is still processing. Do not pay again: we will email you once it completes.';
     }
   }
 }

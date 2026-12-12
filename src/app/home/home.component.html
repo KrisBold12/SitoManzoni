@@ -1,175 +1,104 @@
-<app-navbar></app-navbar>
+<app-navbar />
 
-<div class="parallax-container" id="home">
-  <!-- Prima immagine -->
-  <div class="image-container">
-    <img src="../../assets/images/background/casa1.jpg" class="desktop-img" ngx-parallax />
-  <img src="../../assets/images/casa1.jpg" class="mobile-img" ngx-parallax />
-  </div>
-
-  <!-- Testo tra la prima e seconda immagine -->
-  <div class="text-overlay-between" id="text-overlay1">
-    <div class="text-box">
-      <h1>THE WINDOW ON THE DOME</h1>
-      <p>Our apartment is a cozy and comfortable place located in the heart of the city, surrounded by a variety of restaurants, bars, and shops, all within walking distance. </p>
-      <p>It also offers easy access to the lake of Como, perfect for relaxing walks or outdoor activities. </p>
-      <p>With its central location, you'll be able to enjoy both city life and lakeside activities.</p>
-    </div>
-  </div>
-
-  <!-- Seconda immagine -->
-  <div class="image-container">
-    <img src="../../assets/images/casa2.jpg" ngx-parallax />
-  </div>
-
-  <!-- Testo tra la seconda e la terza immagine -->
-  <div class="text-overlay-between" id="text-overlay2">
-
-    <div class="apartment-info" id="info">
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-number">4</div>
-          <div class="info-label">SLEEPS</div>
-        </div>
-        <div class="info-item">
-          <div class="info-number">2</div>
-          <div class="info-label">BATH ROOMS</div>
-        </div>
-        <div class="info-item">
-          <div class="info-number">1</div>
-          <div class="info-label">BED ROOM</div>
-        </div>
-        <div class="info-item">
-          <div class="info-number">1</div>
-          <div class="info-label">LIVING ROOM</div>
-        </div>
+<main id="top">
+  <section class="hero">
+    <div class="hero-text">
+      <h1>The Window on&nbsp;the&nbsp;Dome</h1>
+      <p class="lede">
+        A one-bedroom apartment on Via Manzoni, in the centre of Como.
+        From the balcony you look straight onto the cathedral dome.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#book">Check availability</a>
+        <a class="hero-link" href="#photos">See the photos</a>
       </div>
     </div>
 
-    
-    <div class="text-box">
-      <h1>THE APARTMENT</h1>
-      <p>Our apartment accommodates up to four guests with one bed room, a living room with a comfortable sofa bed, and two bathrooms for added convenience. 
-        Guests can enjoy a range of amenities, including Wi-Fi, a TV, and parking. 
-        It’s an ideal choice for a comfortable stay in the city.</p>
-      <div class="amenities-container">
-        <div class="amenities-grid">
-          <div class="amenity-item">
-            <i class="fas fa-parking" aria-hidden="true"></i>
-            <span>Parking</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-wifi" aria-hidden="true"></i>
-            <span>Wi-Fi</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-tv" aria-hidden="true"></i>
-            <span>TV</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-utensils" aria-hidden="true"></i>
-            <span>Kitchen</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-coffee" aria-hidden="true"></i>
-            <span>Coffee and Tea</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-snowflake" aria-hidden="true"></i>
-            <span>Air Conditioning</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-thermometer-half" aria-hidden="true"></i>
-            <span>Heating</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-tools" aria-hidden="true"></i>
-            <span>Kitchen Utensils</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-utensil-spoon" aria-hidden="true"></i>
-            <span>Tableware and Cutlery</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-bath" aria-hidden="true"></i>
-            <span>Bathroom</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-            <span>Central Location</span>
-          </div>
-          <div class="amenity-item">
-            <i class="fas fa-bus" aria-hidden="true"></i>
-            <span>Public Transport</span>
-          </div>
-      </div>
-      </div>
+    <figure class="window">
+      <img
+        src="assets/images/casa2.jpg"
+        alt="The view from the balcony: Via Manzoni and the green copper dome of Como cathedral"
+        width="1024" height="768"
+        fetchpriority="high">
+      <figcaption>The view from the balcony</figcaption>
+    </figure>
+
+    <dl class="facts">
+      @for (fact of facts; track fact.label) {
+        <div>
+          <dt>{{ fact.label }}</dt>
+          <dd>{{ fact.value }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section id="apartment" class="band split">
+    <h2>The apartment</h2>
+    <div>
+      <p>
+        The apartment sleeps up to four: a double bedroom, a living room with a
+        comfortable sofa bed, and two bathrooms, so nobody waits in the morning.
+      </p>
+      <p>
+        Restaurants, bars and shops are all within walking distance, and the lake
+        is a short stroll away: city life and lakeside walks from the same front door.
+      </p>
+      <h3>In the apartment</h3>
+      <ul class="amenities">
+        @for (item of amenities; track item) {
+          <li>{{ item }}</li>
+        }
+      </ul>
     </div>
-    <hr class="custom-hr" id="location-button">
+  </section>
 
-    <div class="text-box" id="location">
-      <h1>THE POSITION</h1>
-    </div>
-
-    <div class="location-container">
-      <!-- Colonna Sinistra -->
-      <div class="location-text">
-        <p>The apartment is centrally located, with many restaurants and shops nearby. 
-          It’s also just a short walk to the lake and public transport, with a train station only five minutes away.</p>
+  <section id="location" class="band split">
+    <h2>Location</h2>
+    <div class="location">
+      <div>
+        <p>
+          Via Alessandro Manzoni 2, 22100 Como. The cathedral is across the street,
+          the lakefront a short walk away, and the train station about five minutes on foot.
+        </p>
+        <a href="https://maps.google.com/?q=Via+Alessandro+Manzoni+2,+22100+Como" target="_blank" rel="noopener">
+          Open in Google Maps
+        </a>
       </div>
-
-      <!-- Colonna Destra -->
-        <div class="location-map">
-          <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d695.2298782752563!2d9.084653583149558!3d45.81287030159132!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47869db60a86b901%3A0x65ed0267ce0b6c0e!2sVia%20Alessandro%20Manzoni%2C%202%2C%2022100%20Como%20CO!5e0!3m2!1sit!2sit!4v1726330332227!5m2!1sit!2sit"
-          style="border:0;" 
-          allowfullscreen="" 
+      <div class="map">
+        <iframe
+          title="Map of Via Alessandro Manzoni 2, Como"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d695.2298782752563!2d9.084653583149558!3d45.81287030159132!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x47869db60a86b901%3A0x65ed0267ce0b6c0e!2sVia%20Alessandro%20Manzoni%2C%202%2C%2022100%20Como%20CO!5e0!3m2!1sen!2sit!4v1726330332227!5m2!1sen!2sit"
           loading="lazy"
-          ></iframe>
-        </div>
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
     </div>
+  </section>
 
-    <hr class="custom-hr" id="gallery-button">
+  <section id="photos" class="band">
+    <h2>Photos</h2>
+    <app-gallery />
+  </section>
 
-    <div class="text-box" id="gallery">
-      <h1>GALLERY</h1>
+  <section id="book" class="band book">
+    <div class="book-head">
+      <h2>Book your stay</h2>
+      <p>Pick your dates, tell us who's coming, and pay securely by card. You'll get a confirmation straight away.</p>
     </div>
-    <div class="gallery-container">
-      <app-gallery></app-gallery>
+    <app-prenotazione />
+  </section>
+
+  <section id="contact" class="band split">
+    <h2>Contact</h2>
+    <div>
+      <p>Questions about the apartment, arrival times or a longer stay? Write to us and we'll reply by email.</p>
+      <app-contact-form />
     </div>
+  </section>
+</main>
 
-    <hr class="custom-hr" id="prenotation-button">
-
-
-    <div class="text-box" id="prenotation">
-      <h1>Make a reservation</h1>
-    </div>
-    <div class="prenotation-container">
-      <app-prenotazione></app-prenotazione>
-    </div>
-
-    <hr class="custom-hr" id="contact-button">
-
-    <div class="text-box" id="contact">
-      <h1>Contact us</h1>
-    </div>
-    <div class="contact-form-container">
-      <app-contact-form></app-contact-form>
-    </div>
-  </div>
-
-  <div class="image-container">
-    <img src="../../assets/images/casa2.jpg" ngx-parallax />
-  </div>
-
-  <div class="image-container">
-    <img src="../../assets/images/casa2.jpg" ngx-parallax />
-  </div>
-
-  <div class="image-container">
-    <img src="../../assets/images/casa2.jpg" ngx-parallax />
-  </div>
-
-  <div class="image-container">
-    <img src="../../assets/images/casa2.jpg" ngx-parallax />
-  </div>
-</div>
+<footer class="footer">
+  <span>The Window on the Dome</span>
+  <span>Via Alessandro Manzoni 2, 22100 Como</span>
+  <span>© {{ year }}</span>
+</footer>

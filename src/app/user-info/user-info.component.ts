@@ -1,61 +1,65 @@
-import { Component, Output, EventEmitter } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+
+export interface GuestDetails {
+  firstName: string;
+  lastName: string;
+  email: string;
+  notes: string;
+}
+
+function emailsMatch(group: AbstractControl): ValidationErrors | null {
+  const email = String(group.get('email')?.value ?? '').trim().toLowerCase();
+  const confirm = String(group.get('confirmEmail')?.value ?? '').trim().toLowerCase();
+  return !confirm || email === confirm ? null : { emailMismatch: true };
+}
 
 @Component({
   selector: 'app-user-info',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './user-info.component.html',
-  styleUrls: ['./user-info.component.css']
+  styleUrls: ['./user-info.component.css'],
 })
-export class UserInfoComponent {
-  @Output() formSubmitted = new EventEmitter<{
-    formData: any;
-    fileName: string;
-    fileUrl: string;
-  }>();
+export class UserInfoComponent implements OnInit {
+  @Input() initial: GuestDetails | null = null;
+  @Output() submitted = new EventEmitter<GuestDetails>();
+  @Output() back = new EventEmitter<void>();
 
-  form: FormGroup;
-  uploadedFileName: string | null = null;
-  uploadedFileUrl: string | null = null;
+  private readonly fb = inject(FormBuilder);
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.group({
-      firstName: ['', Validators.required],
-      lastName: ['', Validators.required],
+  readonly form = this.fb.nonNullable.group(
+    {
+      firstName: ['', [Validators.required, Validators.maxLength(60)]],
+      lastName: ['', [Validators.required, Validators.maxLength(60)]],
       email: ['', [Validators.required, Validators.email]],
-      confirmEmail: ['', [Validators.required, Validators.email]]
-    }, { validators: this.emailMatchValidator });
-  }
+      confirmEmail: ['', [Validators.required]],
+      notes: ['', [Validators.maxLength(1000)]],
+    },
+    { validators: emailsMatch },
+  );
 
-  emailMatchValidator(group: FormGroup): null | { emailMismatch: true } {
-    const email = group.get('email')?.value;
-    const confirm = group.get('confirmEmail')?.value;
-    return email === confirm ? null : { emailMismatch: true };
-  }
-
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files[0]) {
-      const file = input.files[0];
-      this.uploadedFileName = file.name;
-
-      const reader = new FileReader();
-      reader.onload = () => {
-        this.uploadedFileUrl = reader.result as string;
-      };
-      reader.readAsDataURL(file);
+  ngOnInit(): void {
+    if (this.initial) {
+      this.form.patchValue({ ...this.initial, confirmEmail: this.initial.email });
     }
   }
 
-  onSubmit(): void {
-    if (this.form.valid && this.uploadedFileName && this.uploadedFileUrl) {
-      this.formSubmitted.emit({
-        formData: this.form.value,
-        fileName: this.uploadedFileName,
-        fileUrl: this.uploadedFileUrl
-      });
+  showError(name: string): boolean {
+    const control = this.form.get(name);
+    return !!control && control.invalid && control.touched;
+  }
+
+  get mismatch(): boolean {
+    return !!this.form.errors?.['emailMismatch'] && !!this.form.get('confirmEmail')?.touched;
+  }
+
+  submit(): void {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
     }
+    const { firstName, lastName, email, notes } = this.form.getRawValue();
+    this.submitted.emit({ firstName: firstName.trim(), lastName: lastName.trim(), email: email.trim(), notes: notes.trim() });
   }
 }

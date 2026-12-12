@@ -1,347 +1,250 @@
-.parallax-container {
-  position: relative;
-  width: 100%;
-  padding-bottom: 60px;
+main {
+  padding-top: 4rem;
 }
 
-.section-padding {
-  padding-top: 56px; /* Altezza della navbar fissa */
+/* ------------------------------------------------------------------ Hero */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-areas:
+    "text window"
+    "facts window";
+  column-gap: clamp(2rem, 6vw, 6rem);
+  align-items: end;
+  padding: clamp(2rem, 6vw, 5rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+  max-width: 82rem;
+  margin: 0 auto;
 }
 
-.image-container {
+.hero-text {
+  grid-area: text;
+  align-self: center;
+}
+
+h1 {
+  font-size: var(--step-4);
+  font-weight: 400;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.5rem;
+}
+
+.lede {
+  font-size: var(--step-1);
+  line-height: 1.5;
+  color: var(--ink-soft);
+  max-width: 28rem;
+  margin-bottom: 2rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.hero-link {
+  color: var(--ink);
+}
+
+/* The arched window: the one bold shape on the page, echoing the dome. */
+.window {
+  grid-area: window;
+  margin: 0;
+}
+
+.window img {
   width: 100%;
   height: auto;
-  clear: both; /* Previene sovrapposizioni o problemi di layout */
-  user-select: none;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 78% 40%;
+  border-radius: 999px 999px var(--radius) var(--radius);
+  border: 10px solid #fff;
+  box-shadow: 0 0 0 1px var(--line);
 }
 
-.image-container img {
-  width: 100vw; /* Imposta la larghezza al 100% della viewport */
-  height: 100vh; /* This ensures the image maintains its aspect ratio */
-  object-fit: cover; /* Optional: ensures the image fills the container if needed */
-}
-
-.desktop-img {
-  display: block;
-}
-
-.mobile-img {
-  display: none;
-}
-
-.text-overlay-between {
-  position: absolute;
-  width: 100%;
-  background-color: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  z-index: 2;
-  transition: top 0.3s ease;
-  margin-top: 0; /* Modifica qui */
-  height: auto; /* Permetti di adattarsi al contenuto */
-  padding: 10px;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-height: 51.5vh;
-  margin-bottom: 1px;
-  user-select: none;
-}
-
-#text-overlay1{
-  margin-top: -6%;
-}
-
-.text-box {
-  display: inline-block;
-  padding: 10px 20px;
-  box-sizing: border-box;
-  max-width: 50%;
-  height: 100%;
-  margin: 1%;
-}
-
-#text-overlay2 {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center; /* Centra il testo */
-}
-
-#text-overlay2 .text-box, 
-#text-overlay2 .map-container, 
-#text-overlay2 .gallery-container {
-  text-align: center; /* Centra il testo anche all'interno di ogni blocco */
-}
-
-#location h1, #gallery h1 {
-  margin-bottom: 0px;
-}
-
-.apartment-info {
-  display: flex;
-  justify-content: center;
-  margin-top: 2%;
-  margin-bottom: 1%;
-  max-width: 100%;
-}
-
-.info-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  justify-content: center;
+.window figcaption {
+  margin-top: 0.75rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
   text-align: center;
-  gap: 30%;
-  width: 100%;
 }
 
-.info-number {
-  font-size: 8rem;
-  color: #7d7d7d;
-}
-
-.info-label {
-  color: #7d7d7d;
-  letter-spacing: 1px;
-  margin-top: 1%;
-}
-
-.amenities-container {
-  margin-top: 7%;
-  text-align: center; /* Centro il titolo e il testo */
-}
-
-.amenities-grid {
+.facts {
+  grid-area: facts;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); /* Griglia responsiva */
-  gap: 20px; /* Spaziatura tra le icone */
-  justify-items: center; /* Centro le icone nella griglia */
-  margin-top: 2%;
+  grid-template-columns: repeat(4, auto);
+  justify-content: start;
+  gap: 1.5rem 2.25rem;
+  margin: 3rem 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
 }
 
-.amenity-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center; /* Centro le icone e il testo */
-  color: #7d7d7d; /* Colore del testo */
+.facts div {
+  display: grid;
+  grid-template-rows: auto auto;
+  align-content: start;
+  max-width: 8rem;
 }
 
-.amenity-item i {
-  font-size: 2rem; /* Dimensione delle icone */
-  margin-bottom: 5px; /* Spazio tra icona e testo */
+.facts dd {
+  grid-row: 1;
 }
 
-.location-container {
-  display: flex;
-  justify-content: space-between; /* Mantiene il layout flessibile con spazio tra le due colonne */
-  align-items: center;            /* Centra verticalmente il contenuto */
-  width: 100%;
+.facts dt {
+  grid-row: 2;
 }
 
-.location-text,
-.location-map {
-  width: 50%;                     /* Assegna esattamente il 50% a entrambe */
-  box-sizing: border-box;          /* Include padding e bordi nella larghezza totale */
-  padding: 0 10px;                /* Aggiungi un po' di padding interno se necessario */
+.facts dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: var(--step-3);
+  line-height: 1;
 }
 
-.location-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;             /* Centra il testo orizzontalmente e verticalmente */
+.facts dt {
+  margin-top: 0.4rem;
+  font-size: var(--step--1);
+  color: var(--ink-soft);
+  line-height: 1.35;
 }
 
-.location-text p {
-  width: 50%;
+/* -------------------------------------------------------------- Sections */
+
+.band {
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) var(--gutter);
+  border-top: 1px solid var(--line);
 }
 
-.location-map {
-  position: relative;
-  padding-top: 30%;               /* Mantiene il rapporto 16:9 */
-  margin-right: 2%;
-  margin-bottom: 2%;
+.band > h2 {
+  margin-bottom: 2rem;
 }
 
-.location-map iframe {
-  position: absolute;
-  top: 0;
-  left: 0;
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 2rem clamp(2rem, 6vw, 6rem);
+}
+
+.split > h2 {
+  margin-bottom: 0;
+}
+
+.split h3 {
+  margin: 2.25rem 0 1rem;
+}
+
+.amenities {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 15rem));
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenities li {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.location {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+.map {
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--plaster-deep);
+}
+
+.map iframe {
   width: 100%;
   height: 100%;
   border: 0;
 }
 
-.gallery-container {
-  width: 70%;
-  margin-bottom: 2%;
+/* The booking band sits on the ochre of the facades. */
+.book {
+  max-width: none;
+  background: var(--ochre);
+  border-top: 0;
+}
+
+.book > * {
+  max-width: 78rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.book-head {
+  margin-bottom: 2.5rem;
+}
+
+.book-head h2 {
+  margin-bottom: 0.75rem;
+}
+
+.book + .band {
+  border-top: 0;
+}
+
+.footer {
   display: flex;
-  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  justify-content: space-between;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: 2rem var(--gutter) 3rem;
+  border-top: 1px solid var(--line);
+  font-size: var(--step--1);
+  color: var(--ink-soft);
 }
 
-.prenotation-container {
-  width: 80%;
-  height: 80vh;
-}
-
-.contact-form-container {
-  width: 90%;
-}
-
-.custom-hr {
-  width: 90%; /* Imposta la larghezza della riga */
-  margin: 1%; /* Centra la riga orizzontalmente e aggiunge uno spazio sopra e sotto */
-  margin-bottom: 0px;
-  border: 1px solid #8d8d8d; /* Puoi personalizzare il colore e lo spessore del bordo */
-  opacity: 0.8; /* Imposta un po' di trasparenza, se desiderato */
-}
-
-
-h1 {
-  margin-bottom: 2%;
-}
-
-
-p {
-  margin: 0;
-}
-
-@media (max-width: 1000px) {
-  .text-box {
-    padding: 15px;
-    font-size: 0.9rem;
-    max-width: 60%;
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "window"
+      "text"
+      "facts";
+    row-gap: 2rem;
   }
 
-  .map-container{
-    width: 65%;
-  }
-  
-  .gallery-container {
-    width: 95%;
-  }
-
-  .location-text p {
-    width: 95%;
-  }
-
-  .prenotation-container {
+  .window {
+    max-width: 26rem;
     width: 100%;
-    height: auto;
+    margin: 0 auto;
+  }
+
+  .window img {
+    aspect-ratio: 5 / 6;
+  }
+
+  .facts {
+    grid-template-columns: repeat(2, auto);
+    margin-top: 0;
+  }
+
+  .split,
+  .location {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-/* Regole per dispositivi mobili */
-@media (max-width: 768px) {
-  .text-overlay-between {
-    min-height: 30vh;
-  }
-
-  #text-overlay1 {
-    margin-top: -1px;
-  }
-
-  .image-container img {
-    height: 70vh; /* Adjust as needed */
-  }
-
-  .desktop-img {
-    display: none;
-  }
-
-  .mobile-img {
-    display: block;
-  }
-
-  .text-box {
-    padding: 15px;
-    font-size: 0.9rem; /* Font size per dispositivi mobili */
-    max-width: 100%;
-  }
-
-  .location-container {
-    flex-direction: column; /* Cambia la direzione del layout in colonna */
-    align-items: stretch; /* Permette agli elementi di occupare l'intera larghezza */
-  }
-
-  .location-text,
-  .location-map {
-    width: 100%; /* Occupa tutta la larghezza disponibile */
-    box-sizing: border-box; /* Include padding e bordi nella larghezza totale */
-    padding: 0 10px; /* Aggiungi un po' di padding interno se necessario */
-    margin-bottom: 3%;
-  }
-
-  .location-map {
-    position: relative;
-    padding-top: 56%; /* Imposta un padding-top per mantenere il rapporto 16:9 */
-  }
-
-  .location-map iframe {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-
-  #text-overlay2 .text-box,
-  #text-overlay2 .map-container {
-    font-size: 0.9rem; /* Font size per il contenuto all'interno di #text-overlay2 */
-  }
-
-  .apartment-info {
-    margin-bottom: 7%;
-  }
-
-  .info-grid {
-    grid-template-columns: repeat(2, 1fr); /* Cambia a 2 colonne su schermi medi */
-    gap: 10%; /* Riduci il gap per adattarlo a schermi più piccoli */
-  }
-
-  .info-number {
-    font-size: 6rem; /* Riduci la dimensione del numero su schermi medi */
-  }
-
-  .gallery-container {
-    width: 95%;
-  }
-
-  #text-overlay2 {
-      margin-top: 0%;
-    }
-
-  h1 {
-    font-size: 1.5rem;
-  }
-
-  @media (max-width: 480px) {
-    .apartment-info {
-      margin-bottom: 7%;
-    }
-
-    .info-grid {
-      grid-template-columns: repeat(2, 1fr); /* Cambia a una griglia 2x2 su schermi piccoli */
-      gap: 5%; /* Riduci ulteriormente il gap */
-    }
-  
-    .info-number {
-      font-size: 4rem; /* Riduci ulteriormente la dimensione del numero su schermi molto piccoli */
-    }
-  
-    .info-label {
-      font-size: 1.2rem; /* Riduci leggermente il testo delle etichette per schermi piccoli */
-    }
-
-    .contact-form-container p {
-      margin-bottom: -10%;
-    }
-
-    #text-overlay2 {
-      margin-top: 0%;
-    }
-    
+@media (max-width: 480px) {
+  .amenities {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

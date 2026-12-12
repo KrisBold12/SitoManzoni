@@ -1,275 +1,157 @@
-import { Component } from '@angular/core';
-import { UserInfoComponent } from '../user-info/user-info.component';
-import { trigger, transition, style, animate } from '@angular/animations';
-import { CalendarComponent } from '../calendar/calendar.component';
-import { CommonModule } from '@angular/common';
+import { Component, ElementRef, OnInit, PLATFORM_ID, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { CalendarComponent, DateRange } from '../calendar/calendar.component';
 import { PaymentComponent } from '../payment/payment.component';
-import { HttpClient, HttpClientModule } from '@angular/common/http';
+import { GuestDetails, UserInfoComponent } from '../user-info/user-info.component';
+import { Availability, Booking, BookingService, errorMessage } from '../services/booking.service';
 import { EmailService } from '../services/email.service';
+import { formatDate, formatEuros, nightsBetween } from '../services/dates';
+
+type Step = 'dates' | 'details' | 'payment' | 'done';
 
 @Component({
   selector: 'app-prenotazione',
+  standalone: true,
+  imports: [CalendarComponent, UserInfoComponent, PaymentComponent],
   templateUrl: './prenotazione.component.html',
   styleUrls: ['./prenotazione.component.css'],
-  standalone: true,
-  imports: [
-    UserInfoComponent,
-    CalendarComponent,
-    CommonModule,
-    PaymentComponent,
-    HttpClientModule
-  ],
-  animations: [
-    trigger('fade', [
-      transition(':enter', [
-        style({ opacity: 0 }),
-        animate('300ms ease-out', style({ opacity: 1 }))
-      ])
-    ])
-  ]
 })
-export class PrenotazioneComponent {
+export class PrenotazioneComponent implements OnInit {
+  private readonly bookingService = inject(BookingService);
+  private readonly emailService = inject(EmailService);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  constructor(private http: HttpClient, private emailService: EmailService) {}
+  readonly steps: { id: Step; label: string }[] = [
+    { id: 'dates', label: 'Dates' },
+    { id: 'details', label: 'Your details' },
+    { id: 'payment', label: 'Payment' },
+  ];
 
-  numberOfGuests = 1;
-  datesSelected = false;
-  checkInDate: string | null = null;
-  checkOutDate: string | null = null;
-  showUserInfo = false;
-  showPayment = false;
-  userInfoData: any = null;
+  step: Step = 'dates';
 
-  currentStep: 'calendar' | 'userinfo' | 'summary' | 'payment' = 'calendar';
+  availability: Availability | null = null;
+  occupied: ReadonlySet<string> = new Set();
+  loadError = '';
 
-  amountToPay = 100;
+  checkIn: string | null = null;
+  checkOut: string | null = null;
+  guests = 2;
+  guest: GuestDetails | null = null;
 
-  // Enhanced payment result properties
-  paymentDone = false;
-  paymentSuccess = false;
-  bookingUpdateInProgress = false;
-  bookingUpdateComplete = false;
-  bookingId: string | null = null;
-  updateErrors: string[] = [];
+  /** Total in cents as set by the server, once payment has started. */
+  serverTotal: number | null = null;
+  confirming = false;
+  confirmError = '';
+  booking: Booking | null = null;
 
-  onDateSelection(event: { valid: boolean, checkInDate: string | null, checkOutDate: string | null }) {
-    this.datesSelected = event.valid;
-    this.checkInDate = event.checkInDate;
-    this.checkOutDate = event.checkOutDate;
+  readonly formatDate = formatDate;
+
+  ngOnInit(): void {
+    if (this.isBrowser) this.loadAvailability();
   }
 
-  userInfo() {
-    this.currentStep = 'userinfo';
-  }
-
-  calendar() {
-    this.currentStep = 'calendar';
-    // Reset all states when going back to calendar
-    this.resetBookingStates();
-  }
-
-  summary() {
-    this.currentStep = 'summary';
-  }
-
-  payment() {
-    this.currentStep = 'payment';
-    this.resetPaymentStates();
-  }
-
-  onUserFormSubmitted(event: {
-    formData: any;
-    fileName: string;
-    fileUrl: string;
-  }) {
-    this.userInfoData = event;
-    this.summary();
-  }
-
-  onPaymentResult(event: { success: boolean }) {
-    this.paymentDone = true;
-    this.paymentSuccess = event.success;
-
-    if (this.paymentSuccess) {
-      console.log('✅ Payment successful - Starting post-payment process...');
-      this.handleSuccessfulPayment();
-    } else {
-      console.log('❌ Payment failed');
-      setTimeout(() => {
-        this.payment(); // Return to payment after 3 seconds
-      }, 3000);
-    }
-  }
-
-  private async handleSuccessfulPayment() {
+  async loadAvailability(): Promise<void> {
+    this.loadError = '';
     try {
-      // Start booking update process
-      this.bookingUpdateInProgress = true;
-      
-      // Step 1: Update Booking.com calendar
-      console.log('🔄 Step 1: Updating Booking calendar...');
-      await this.updateBookingCalendar();
-      
-      // Step 2: Send confirmation emails
-      console.log('🔄 Step 2: Sending confirmation emails...');
-      await this.sendConfirmationEmail();
-      
-      // Mark process as complete
-      this.bookingUpdateInProgress = false;
-      this.bookingUpdateComplete = true;
-      
-      console.log('✅ All post-payment processes completed successfully');
-      
-      // Return to calendar after showing success message
-      setTimeout(() => {
-        this.resetAndReturnToCalendar();
-      }, 5000);
-      
+      this.availability = await this.bookingService.availability();
+      this.occupied = new Set(this.availability.occupied);
+      this.guests = Math.min(this.guests, this.availability.maxGuests);
     } catch (error) {
-      console.error('❌ Error in post-payment process:', error);
-      this.bookingUpdateInProgress = false;
-      this.updateErrors.push('Some operations failed. Please contact support if needed.');
-      
-      // Still return to calendar after showing error
-      setTimeout(() => {
-        this.resetAndReturnToCalendar();
-      }, 5000);
+      this.loadError = errorMessage(error, 'Availability could not be loaded.');
     }
   }
 
-  private async updateBookingCalendar(): Promise<void> {
-    if (!this.checkInDate || !this.checkOutDate || !this.userInfoData) {
-      throw new Error('Missing booking information');
-    }
+  get stepIndex(): number {
+    return this.steps.findIndex(s => s.id === this.step);
+  }
 
-    const formData = this.userInfoData.formData;
-    const bookingData = {
-      checkIn: this.checkInDate,
-      checkOut: this.checkOutDate,
-      guestName: `${formData.firstName} ${formData.lastName}`,
-      guestEmail: formData.email,
-      numberOfGuests: this.numberOfGuests
-    };
+  get nights(): number {
+    return this.checkIn && this.checkOut ? nightsBetween(this.checkIn, this.checkOut) : 0;
+  }
 
-    try {
-      console.log('📅 Updating booking calendar with:', bookingData);
-      
-      const response = await this.http.post<any>(
-        'http://localhost:3000/api/update-booking-calendar',
-        bookingData
-      ).toPromise();
+  get totalLabel(): string {
+    if (this.serverTotal !== null) return formatEuros(this.serverTotal);
+    if (!this.availability || !this.nights) return '';
+    return formatEuros(this.nights * this.availability.pricePerNight * 100);
+  }
 
-      if (response && response.success) {
-        this.bookingId = response.bookingId;
-        console.log('✅ Booking calendar updated successfully:', response);
-      } else {
-        throw new Error(response?.message || 'Failed to update booking calendar');
-      }
+  get pricePerNightLabel(): string {
+    return this.availability ? formatEuros(this.availability.pricePerNight * 100) : '';
+  }
 
-    } catch (error: any) {
-      console.error('❌ Failed to update booking calendar:', error);
-      
-      // Add user-friendly error message
-      if (error.status === 500) {
-        this.updateErrors.push('Calendar update temporarily unavailable');
-      } else if (error.status === 400) {
-        this.updateErrors.push('Invalid booking information');
-      } else {
-        this.updateErrors.push('Calendar update failed - booking may need manual confirmation');
-      }
-      
-      // Don't throw - we want to continue with email even if calendar update fails
-      console.log('⚠️ Continuing with email notification despite calendar update failure');
+  get datesChosen(): boolean {
+    return !!this.checkIn && !!this.checkOut;
+  }
+
+  onRange(range: DateRange): void {
+    this.checkIn = range.checkIn;
+    this.checkOut = range.checkOut;
+  }
+
+  changeGuests(delta: number): void {
+    const max = this.availability?.maxGuests ?? 4;
+    this.guests = Math.min(max, Math.max(1, this.guests + delta));
+  }
+
+  go(step: Step): void {
+    if (step === 'details' && !this.datesChosen) return;
+    if (step === 'payment' && !this.guest) return;
+    if (step !== 'payment') this.serverTotal = null;
+    this.step = step;
+    // Keep the top of the panel in view when the content above it changes size.
+    if (this.isBrowser) {
+      queueMicrotask(() => this.host.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     }
   }
 
-  private async sendConfirmationEmail(): Promise<void> {
-    const formData = this.userInfoData?.formData;
-    if (!formData) {
-      throw new Error('Missing user information for email');
-    }
+  onDetails(details: GuestDetails): void {
+    this.guest = details;
+    this.go('payment');
+  }
 
+  async onPaid(event: { paymentIntentId: string }): Promise<void> {
+    const guest = this.guest!;
+    const name = `${guest.firstName} ${guest.lastName}`;
+    this.step = 'done';
+    this.confirming = true;
+    this.confirmError = '';
     try {
-      const name = `${formData.firstName} ${formData.lastName}`;
-      const email = formData.email;
-      const img = this.userInfoData.fileUrl;
-      
-      const message = `
-        🎉 New Booking Confirmation
-        
-        Guest Details:
-        • Name: ${name}
-        • Email: ${email}
-        • Number of guests: ${this.numberOfGuests}
-        
-        Booking Details:
-        • Check-in: ${this.checkInDate}
-        • Check-out: ${this.checkOutDate}
-        • Total Amount: €${this.amountToPay / 100}
-        • Booking ID: ${this.bookingId || 'Pending'}
-        
-        Additional Information:
-        • ID Document: ${img ? 'Uploaded' : 'Not provided'}
-        • Booking Date: ${new Date().toLocaleString()}
-        
-        ${this.updateErrors.length > 0 ? 
-          `\n⚠️ Note: ${this.updateErrors.join(', ')}` : 
-          '✅ All systems updated successfully'
-        }
-      `;
-
-      await this.emailService.sendEmail(name, email, message);
-      console.log('✅ Confirmation email sent successfully');
-      
+      this.booking = await this.bookingService.confirm(event.paymentIntentId, name, guest.email);
     } catch (error) {
-      console.error('❌ Failed to send confirmation email:', error);
-      this.updateErrors.push('Email confirmation failed - please save your booking details');
+      this.confirmError = errorMessage(error,
+        'Your payment went through, but we could not record the booking automatically. We have your payment and will confirm by email.');
+    } finally {
+      this.confirming = false;
     }
+    this.notifyHost(event.paymentIntentId, name, guest);
   }
 
-  private resetPaymentStates() {
-    this.paymentDone = false;
-    this.paymentSuccess = false;
-    this.bookingUpdateInProgress = false;
-    this.bookingUpdateComplete = false;
-    this.bookingId = null;
-    this.updateErrors = [];
+  /** Best effort: the booking is already stored on the server either way. */
+  private notifyHost(paymentId: string, name: string, guest: GuestDetails): void {
+    const lines = [
+      'New direct booking',
+      '',
+      `Guest: ${name} <${guest.email}>`,
+      `Guests: ${this.guests}`,
+      `Check-in: ${formatDate(this.checkIn)}`,
+      `Check-out: ${formatDate(this.checkOut)} (${this.nights} night${this.nights === 1 ? '' : 's'})`,
+      `Paid: ${this.totalLabel}`,
+      `Stripe payment: ${paymentId}`,
+      guest.notes ? `\nNotes from the guest:\n${guest.notes}` : '',
+      this.confirmError ? `\nATTENTION: ${this.confirmError}` : '',
+    ];
+    this.emailService.sendEmail(name, guest.email, lines.join('\n'))
+      .catch(error => console.error('Booking email to host failed:', error));
   }
 
-  private resetBookingStates() {
-    this.resetPaymentStates();
-    // Keep user and date data when going back to calendar
-    // this.userInfoData = null;
-    // this.checkInDate = null;
-    // this.checkOutDate = null;
-  }
-
-  private resetAndReturnToCalendar() {
-    this.resetPaymentStates();
-    this.userInfoData = null;
-    this.checkInDate = null;
-    this.checkOutDate = null;
-    this.datesSelected = false;
-    this.numberOfGuests = 1;
-    this.currentStep = 'calendar';
-  }
-
-  // Helper method to get current booking status message
-  getBookingStatusMessage(): string {
-    if (this.bookingUpdateInProgress) {
-      return 'Processing your booking...';
-    } else if (this.bookingUpdateComplete) {
-      if (this.updateErrors.length === 0) {
-        return `Booking confirmed! Your booking ID is: ${this.bookingId}`;
-      } else {
-        return `Booking completed with some issues. Booking ID: ${this.bookingId || 'Pending'}`;
-      }
-    }
-    return '';
-  }
-
-  // Helper method to check if there are any errors
-  hasErrors(): boolean {
-    return this.updateErrors.length > 0;
+  startOver(): void {
+    this.checkIn = this.checkOut = null;
+    this.guest = null;
+    this.booking = null;
+    this.serverTotal = null;
+    this.confirmError = '';
+    this.step = 'dates';
+    this.loadAvailability();
   }
 }

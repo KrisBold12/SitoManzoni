@@ -1,13 +1,16 @@
-<div id="payment-element">
-  <!-- Stripe Payment Element will mount here -->
-</div>
+<div #element class="element" [class.hidden]="fatal"></div>
 
-<button
-  [disabled]="loading"
-  (click)="handlePayment()"
-  class="btn-pay"
->
-  Pay
-</button>
+@if (!ready && !fatal) {
+  <p class="loading">Loading the secure payment form…</p>
+}
 
-<div *ngIf="errorMessage" class="error">{{ errorMessage }}</div>
+@if (error) {
+  <p class="notice" role="alert">{{ error }}</p>
+}
+
+@if (!fatal) {
+  <button type="button" class="btn btn-primary pay" [disabled]="!ready || paying" (click)="pay()">
+    {{ paying ? 'Paying…' : amountLabel ? 'Pay ' + amountLabel : 'Pay' }}
+  </button>
+  <p class="small">Payments are processed by Stripe. Your card details never reach our server.</p>
+}
