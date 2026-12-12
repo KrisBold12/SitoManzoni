@@ -13,7 +13,7 @@ function redisClient() {
   return url && token ? new Redis({ url, token }) : null;
 }
 
-const redis = redisClient();
+export const redis = redisClient();
 
 const FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'server', 'data', 'bookings.json');
 

@@ -2,6 +2,7 @@ import ical from 'node-ical';
 import { config } from './config.mjs';
 import { HttpError } from './http.mjs';
 import { listBookings } from './store.mjs';
+import { getPricing, stayTotal } from './prices.mjs';
 import { icalDateToIso, isIsoDate, nightsBetween, nightsOf, todayIso } from './dates.mjs';
 
 const CACHE_TTL_MS = 5 * 60 * 1000;
@@ -75,5 +76,7 @@ export async function checkStay({ checkIn, checkOut, guests }) {
     throw new HttpError(409, 'DATES_TAKEN', 'Some of these nights are already booked. Choose other dates.');
   }
 
-  return { checkIn, checkOut, guests: guestCount, nights, amount: nights * config.pricePerNight * 100 };
+  const { basePrice, overrides } = await getPricing();
+  const { amount } = stayTotal(checkIn, checkOut, basePrice, overrides);
+  return { checkIn, checkOut, guests: guestCount, nights, amount };
 }

@@ -16,3 +16,7 @@ export const config = {
  * dates even though they share one Redis database.
  */
 export const bookingsKey = process.env.VERCEL_ENV === 'production' ? 'bookings' : 'bookings:test';
+
+/** Day prices and the base price, split the same way as bookings. */
+export const pricesKey = process.env.VERCEL_ENV === 'production' ? 'prices' : 'prices:test';
+export const basePriceKey = process.env.VERCEL_ENV === 'production' ? 'basePrice' : 'basePrice:test';
