@@ -40,7 +40,12 @@ export interface Booking {
 export function errorMessage(error: unknown, fallback: string): string {
   if (error instanceof HttpErrorResponse) {
     if (error.status === 0) return 'Could not reach the booking service. Check your connection and try again.';
-    if (typeof error.error?.message === 'string') return error.error.message;
+    // Only trust messages from our API ({ code, message }); a parse error or an
+    // HTML page from a missing backend must not be shown to guests.
+    if (error.status >= 400 && typeof error.error?.code === 'string' && typeof error.error?.message === 'string') {
+      return error.error.message;
+    }
+    if (error.status === 200 || error.status === 404) return 'Online booking is not available right now. Write to us below to book.';
   }
   return fallback;
 }
