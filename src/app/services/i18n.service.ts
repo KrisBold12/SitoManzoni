@@ -321,7 +321,7 @@ export class I18nService {
   private readonly title = inject(Title);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  /** The prerendered page is English; the browser switches on start-up if needed. */
+  /** English by default; a saved choice from the IT/EN switch wins. */
   readonly lang = signal<Lang>('en');
 
   constructor() {
@@ -355,6 +355,7 @@ export class I18nService {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved === 'en' || saved === 'it') return saved;
     } catch { /* storage blocked */ }
-    return navigator.language?.toLowerCase().startsWith('it') ? 'it' : 'en';
+    // English unless the visitor picked Italian before.
+    return 'en';
   }
 }
