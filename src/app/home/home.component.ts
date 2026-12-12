@@ -24,7 +24,6 @@ export class HomeComponent {
 
   readonly amenities: MessageKey[] = [
     'amenity.wifi',
-    'amenity.parking',
     'amenity.ac',
     'amenity.heating',
     'amenity.tv',
