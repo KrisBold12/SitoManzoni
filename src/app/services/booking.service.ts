@@ -9,7 +9,10 @@ export interface Availability {
   occupied: string[];
   /** False when Booking.com could not be read: dates shown may be incomplete. */
   complete: boolean;
-  pricePerNight: number;
+  /** Euros per night for days without their own price. */
+  basePrice: number;
+  /** Days with their own price in euros, from today for about 18 months. */
+  prices: Record<string, number>;
   maxGuests: number;
   maxNights: number;
   today: string;

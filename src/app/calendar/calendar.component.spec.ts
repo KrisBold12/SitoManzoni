@@ -64,4 +64,49 @@ describe('CalendarComponent', () => {
     calendar.pick(day('2027-03-15'));
     expect(emitted.at(-1)).toEqual({ checkIn: '2027-03-15', checkOut: null });
   });
+
+  describe('prices', () => {
+    it('shows a day override, otherwise the base price', () => {
+      fixture.componentRef.setInput('basePrice', 340);
+      fixture.componentRef.setInput('prices', { '2027-03-05': 500 });
+      fixture.detectChanges();
+      expect(calendar.priceOf('2027-03-05')).toBe(500);
+      expect(calendar.priceOf('2027-03-06')).toBe(340);
+    });
+
+    it('shows no price without a base price', () => {
+      expect(calendar.priceOf('2027-03-06')).toBeNull();
+    });
+  });
+
+  describe('multi mode', () => {
+    let selections: string[][];
+
+    beforeEach(() => {
+      fixture.componentRef.setInput('mode', 'multi');
+      fixture.detectChanges();
+      selections = [];
+      calendar.selectedChange.subscribe(s => selections.push(s));
+    });
+
+    it('toggles days on and off', () => {
+      calendar.pick(day('2027-03-05'));
+      calendar.pick(day('2027-03-06'));
+      expect(selections.at(-1)).toEqual(['2027-03-05', '2027-03-06']);
+      calendar.pick(day('2027-03-05'));
+      expect(selections.at(-1)).toEqual(['2027-03-06']);
+      expect(emitted).toEqual([]);
+    });
+
+    it('lets booked days be priced but not past days', () => {
+      expect(day('2027-03-12').selectable).toBeTrue();
+      expect(day('2027-03-01').selectable).toBeFalse();
+    });
+
+    it('marks the selected days', () => {
+      fixture.componentRef.setInput('selected', new Set(['2027-03-07']));
+      fixture.detectChanges();
+      expect(day('2027-03-07').start).toBeTrue();
+    });
+  });
 });

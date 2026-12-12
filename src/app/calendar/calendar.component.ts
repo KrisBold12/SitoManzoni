@@ -20,6 +20,10 @@ interface Day {
   inRange: boolean;
   /** Taken by someone else, and not usable even as a check-out day. */
   blocked: boolean;
+  /** Price of this night in euros, or null when prices aren't shown. */
+  price: number | null;
+  /** The price is a day override, not the base price. */
+  special: boolean;
 }
 
 interface Month {
@@ -31,9 +35,12 @@ interface Month {
 }
 
 /**
- * A two-click range picker. First click picks the check-in night, second the
- * check-out day. Check-out may fall on a night someone else arrives, since
- * they only arrive once we leave.
+ * In 'range' mode (guests), a two-click range picker. First click picks the
+ * check-in night, second the check-out day. Check-out may fall on a night
+ * someone else arrives, since they only arrive once we leave.
+ *
+ * In 'multi' mode (admin), each click toggles a day, booked or not, so its
+ * price can be changed.
  */
 @Component({
   selector: 'app-calendario',
@@ -48,6 +55,14 @@ export class CalendarComponent implements OnChanges {
   @Input() checkIn: string | null = null;
   @Input() checkOut: string | null = null;
   @Output() rangeChange = new EventEmitter<DateRange>();
+  @Input() mode: 'range' | 'multi' = 'range';
+  /** Day overrides in euros; days missing here cost basePrice. */
+  @Input() prices: Record<string, number> | null = null;
+  /** Shows a price under each day when set. */
+  @Input() basePrice: number | null = null;
+  /** Selected days in multi mode. */
+  @Input() selected: ReadonlySet<string> = new Set();
+  @Output() selectedChange = new EventEmitter<string[]>();
 
   /** First day of the left-hand month. */
   viewYear = 0;
@@ -65,8 +80,15 @@ export class CalendarComponent implements OnChanges {
     return formatMonth(month.year, month.month, this.i.locale);
   }
 
+  /** The price of a night in euros, or null when prices aren't shown. */
+  priceOf(iso: string): number | null {
+    if (this.basePrice === null) return null;
+    return this.prices?.[iso] ?? this.basePrice;
+  }
+
   dayLabel(day: Day): string {
     let label = formatDate(day.iso, this.i.locale);
+    if (day.price !== null) label += `, ${day.price} €`;
     if (day.start) label += `, ${this.i.t('cal.ariaCheckIn')}`;
     else if (day.iso === this.checkOut) label += `, ${this.i.t('cal.ariaCheckOut')}`;
     else if (day.blocked) label += `, ${this.i.t('cal.ariaBooked')}`;
@@ -107,6 +129,15 @@ export class CalendarComponent implements OnChanges {
 
   pick(day: Day): void {
     if (!day.selectable) return;
+    if (this.mode === 'multi') {
+      const next = new Set(this.selected);
+      if (next.has(day.iso)) next.delete(day.iso);
+      else next.add(day.iso);
+      this.selected = next;
+      this.build();
+      this.selectedChange.emit([...next].sort());
+      return;
+    }
     const last = this.lastCheckOut;
     if (this.checkIn && !this.checkOut && last && day.iso > this.checkIn && day.iso <= last) {
       this.checkOut = day.iso;
@@ -128,6 +159,7 @@ export class CalendarComponent implements OnChanges {
   }
 
   preview(day: Day | null): void {
+    if (this.mode === 'multi') return;
     const next = day && this.checkIn && !this.checkOut && day.selectable && day.iso > this.checkIn ? day.iso : null;
     if (next !== this.hover) {
       this.hover = next;
@@ -148,13 +180,18 @@ export class CalendarComponent implements OnChanges {
         const iso = toIso(y, m, d);
         const past = iso <= this.today;
         const taken = this.occupied.has(iso);
-        const asCheckOut = !!last && iso > this.checkIn! && iso <= last;
-        const selectable = this.isFreeNight(iso) || asCheckOut;
-        const start = iso === this.checkIn;
+        const multi = this.mode === 'multi';
+        const asCheckOut = !multi && !!last && iso > this.checkIn! && iso <= last;
+        const selectable = multi ? !past : this.isFreeNight(iso) || asCheckOut;
+        const start = multi ? this.selected.has(iso) : iso === this.checkIn;
         const end = iso === this.checkOut || (!this.checkOut && iso === this.hover);
         const inRange = !!this.checkIn && !!rangeEnd && iso > this.checkIn && iso < rangeEnd;
         const blocked = taken && !asCheckOut;
-        days.push({ iso, label: d, selectable, taken, past, start, end, inRange, blocked });
+        // Guests see prices only on nights they can book; the admin sees every future day.
+        const showPrice = !past && (multi || !taken);
+        const price = showPrice ? this.priceOf(iso) : null;
+        const special = price !== null && this.prices?.[iso] !== undefined;
+        days.push({ iso, label: d, selectable, taken, past, start, end, inRange, blocked, price, special });
       }
       return {
         year: y,

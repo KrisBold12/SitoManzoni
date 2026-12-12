@@ -70,8 +70,14 @@
 }
 
 .day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
   aspect-ratio: 1;
   min-height: 2.5rem;
+  padding: 0;
   border: 0;
   border-radius: var(--radius);
   background: none;
@@ -88,6 +94,23 @@
 .day:disabled {
   cursor: default;
   color: color-mix(in srgb, var(--ink-soft) 55%, transparent);
+}
+
+.price {
+  font-size: 0.62rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink-soft);
+}
+
+.price.special {
+  font-weight: 600;
+  color: var(--verdigris-deep);
+}
+
+.day.start .price,
+.day.end .price {
+  color: inherit;
 }
 
 .day.taken {

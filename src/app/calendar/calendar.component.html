@@ -34,7 +34,10 @@
               (click)="pick(day)"
               (mouseenter)="preview(day)"
               (focus)="preview(day)">
-              {{ day.label }}
+              <span class="num">{{ day.label }}</span>
+              @if (day.price !== null) {
+                <span class="price" [class.special]="day.special">{{ day.price }}€</span>
+              }
             </button>
           }
         </div>
@@ -45,8 +48,10 @@
   <div class="legend">
     <span><i class="swatch free"></i>{{ i.t('cal.available') }}</span>
     <span><i class="swatch taken"></i>{{ i.t('cal.booked') }}</span>
-    <span><i class="swatch chosen"></i>{{ i.t('cal.yourStay') }}</span>
-    @if (checkIn) {
+    @if (mode === 'range') {
+      <span><i class="swatch chosen"></i>{{ i.t('cal.yourStay') }}</span>
+    }
+    @if (mode === 'range' && checkIn) {
       <button type="button" class="clear" (click)="clear()">{{ i.t('cal.clear') }}</button>
     }
   </div>

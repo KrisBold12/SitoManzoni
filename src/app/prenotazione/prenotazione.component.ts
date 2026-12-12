@@ -5,7 +5,7 @@ import { PaymentComponent } from '../payment/payment.component';
 import { GuestDetails, UserInfoComponent } from '../user-info/user-info.component';
 import { Availability, Booking, BookingService, errorMessage } from '../services/booking.service';
 import { EmailService } from '../services/email.service';
-import { formatDate, formatEuros, nightsBetween } from '../services/dates';
+import { addDays, formatDate, formatEuros, nightsBetween } from '../services/dates';
 import { I18nService, MessageKey } from '../services/i18n.service';
 
 type Step = 'dates' | 'details' | 'payment' | 'done';
@@ -74,15 +74,28 @@ export class PrenotazioneComponent implements OnInit {
     return this.checkIn && this.checkOut ? nightsBetween(this.checkIn, this.checkOut) : 0;
   }
 
+  private priceOf(night: string): number {
+    return this.availability!.prices[night] ?? this.availability!.basePrice;
+  }
+
+  /** The sum of each night's price. Shown only: the server sets what is charged. */
   get totalLabel(): string {
     const locale = this.i.locale;
     if (this.serverTotal !== null) return formatEuros(this.serverTotal, locale);
     if (!this.availability || !this.nights) return '';
-    return formatEuros(this.nights * this.availability.pricePerNight * 100, locale);
+    let euros = 0;
+    for (let night = this.checkIn!; night < this.checkOut!; night = addDays(night, 1)) euros += this.priceOf(night);
+    return formatEuros(euros * 100, locale);
   }
 
-  get pricePerNightLabel(): string {
-    return this.availability ? formatEuros(this.availability.pricePerNight * 100, this.i.locale) : '';
+  /** The cheapest night over the next 60 days, for the "From" line. */
+  get fromPriceLabel(): string {
+    if (!this.availability) return '';
+    let lowest = Infinity;
+    for (let n = 1, night = addDays(this.availability.today, 1); n <= 60; n++, night = addDays(night, 1)) {
+      lowest = Math.min(lowest, this.priceOf(night));
+    }
+    return formatEuros(lowest * 100, this.i.locale);
   }
 
   get datesChosen(): boolean {

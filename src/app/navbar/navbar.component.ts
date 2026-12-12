@@ -18,8 +18,8 @@ export class NavbarComponent {
   ];
 
   readonly languages: { code: Lang; label: string; name: string }[] = [
-    { code: 'it', label: 'IT', name: 'Italiano' },
     { code: 'en', label: 'EN', name: 'English' },
+    { code: 'it', label: 'IT', name: 'Italiano' },
   ];
 
   menuOpen = false;
